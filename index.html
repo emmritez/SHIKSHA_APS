@@ -11132,6 +11132,112 @@
     setTimeout(polishQuickMenuTilesV10, 500);
   });
 </script>
+
+<style id="v11-crisp-inputs-black-borders-colorful-icons">
+  /* 1. ALL INPUTS, SELECTS & TEXTAREAS: BRIGHT WHITE BG + BLACK BORDER + BOLD JET-BLACK TEXT */
+  input,
+  select,
+  textarea,
+  #portal-tab-daycalc input,
+  #portal-tab-daycalc select,
+  #portal-tab-daycalc textarea,
+  .portal-card input,
+  .portal-card select,
+  .portal-card textarea {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    border: 1.5px solid #000000 !important;
+    font-weight: 800 !important;
+  }
+
+  /* 2. BLACK BORDERS ON CARDS, PANELS, BUTTONS, TILES & BADGES */
+  .sharp-panel,
+  .portal-card,
+  .sharp-btn,
+  header,
+  footer,
+  aside,
+  #role-quick-menu-grid button,
+  .portal-card [class*="bg-[#070d1d]"],
+  .portal-card [class*="bg-[#0b1329]"],
+  .portal-card [class*="bg-[#080f24]"],
+  .portal-card [class*="bg-[#0e1730]"] {
+    border-color: #000000 !important;
+  }
+  .sharp-panel,
+  .portal-card,
+  .sharp-btn,
+  #role-quick-menu-grid button {
+    border-width: 1.5px !important;
+    border-style: solid !important;
+    border-color: #000000 !important;
+  }
+
+  /* 3. ALL TEXT HIGH-BOLD JET BLACK (#000000) */
+  body,
+  body h1, body h2, body h3, body h4, body h5, body h6,
+  body p, body span, body b, body strong, body label,
+  body a, body button, body td, body th, body li,
+  body option {
+    color: #000000 !important;
+    font-weight: 800 !important;
+    text-shadow: none !important;
+  }
+  body button,
+  body th,
+  body h1, body h2, body h3, body h4,
+  #role-quick-menu-grid button span {
+    font-weight: 900 !important;
+  }
+
+  /* 4. COLORFUL, CRISP ICONS ACROSS THE ENTIRE APP */
+  i.fa-solid, i.fa-regular, i.fa-brands {
+    font-weight: 900 !important;
+    opacity: 1 !important;
+    filter: drop-shadow(0 0.5px 0 rgba(0, 0, 0, 0.25)) !important;
+  }
+  .fa-house, .fa-bullhorn, .fa-bell, .fa-key, .fa-bolt { color: #d97706 !important; }
+  .fa-users, .fa-user-graduate, .fa-chalkboard-user, .fa-circle-info, .fa-language { color: #2563eb !important; }
+  .fa-user-check, .fa-circle-check, .fa-check, .fa-check-double, .fa-check-circle, .fa-indian-rupee-sign, .fa-wallet, .fa-qrcode { color: #16a34a !important; }
+  .fa-chart-pie, .fa-chart-column, .fa-chart-line, .fa-calculator, .fa-file-pdf, .fa-receipt { color: #7c3aed !important; }
+  .fa-book, .fa-book-open, .fa-file-pen, .fa-id-card, .fa-calendar-days, .fa-calendar-xmark, .fa-clock { color: #0d9488 !important; }
+  .fa-comments, .fa-phone, .fa-phone-volume, .fa-paper-plane, .fa-robot, .fa-wand-magic-sparkles { color: #0284c7 !important; }
+  .fa-right-from-bracket, .fa-phone-slash, .fa-trash, .fa-triangle-exclamation, .fa-ban { color: #dc2626 !important; }
+  .fa-cloud-arrow-up, .fa-download, .fa-rotate-left, .fa-fingerprint, .fa-images, .fa-folder-open { color: #db2777 !important; }
+  .fa-youtube { color: #dc2626 !important; }
+  .fa-facebook { color: #1d4ed8 !important; }
+  .fa-whatsapp { color: #16a34a !important; }
+</style>
+<script>
+  function enforceV11CrispControlsAndIcons() {
+    document.querySelectorAll("input, select, textarea").forEach((el) => {
+      el.style.setProperty("background-color", "#ffffff", "important");
+      el.style.setProperty("background-image", "none", "important");
+      el.style.setProperty("color", "#000000", "important");
+      el.style.setProperty("border", "1.5px solid #000000", "important");
+      el.style.setProperty("font-weight", "800", "important");
+    });
+    document.querySelectorAll(".sharp-panel, .portal-card, .sharp-btn, #role-quick-menu-grid button").forEach((el) => {
+      el.style.setProperty("border", "1.5px solid #000000", "important");
+    });
+  }
+
+  const _origRenderAllViewsV11 = typeof renderAllViews === "function" ? renderAllViews : null;
+  if (_origRenderAllViewsV11) {
+    renderAllViews = function() {
+      const r = _origRenderAllViewsV11.apply(this, arguments);
+      enforceV11CrispControlsAndIcons();
+      return r;
+    };
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    enforceV11CrispControlsAndIcons();
+    setTimeout(enforceV11CrispControlsAndIcons, 150);
+    setTimeout(enforceV11CrispControlsAndIcons, 600);
+  });
+</script>
 </body>
 </html>
+
 
