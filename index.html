@@ -9153,7 +9153,7 @@
 
     </script>
 
-<!-- ================= POWER ASSIGN MODAL (ADMIN ROLE PERMISSIONS MATRIX) ================= -->
+<!-- ================= POWER ASSIGN + UPLOADED SHIKSHA ROLES BRIDGE ================= -->
 <div id="modal-power-assign" class="fixed inset-0 z-50 bg-slate-950/85 hidden flex items-center justify-center p-4">
   <div class="sharp-panel bg-white border-slate-800 w-full max-w-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto text-slate-950 space-y-4 text-xs">
     <div class="flex justify-between items-center pb-2 border-b border-slate-300">
@@ -9167,11 +9167,10 @@
     </div>
 
     <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-950">
-      <b>Admin:</b> Full system access &bull; <b>Subject Teacher:</b> Subject-class student profile, chat, call, marks upload &amp; homework &bull; <b>Class Teacher:</b> Assigned class attendance + subject-class student powers &bull; <b>Student/Parent:</b> Homework view, teacher call/chat, UPI fee payment &amp; student modules.
+      <b>Admin:</b> Full powers &bull; <b>Subject Teacher:</b> Subject-class student profile, chat, call, marks upload &amp; homework &bull; <b>Class Teacher:</b> Assigned class attendance + subject-class powers &bull; <b>Student/Parent:</b> Homework view, teacher call/chat, UPI fee pay &amp; student modules.
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-      <!-- Subject Teacher -->
       <div class="p-3 rounded-lg bg-slate-100 border border-slate-300 space-y-2">
         <div class="font-black text-indigo-950 uppercase border-b border-slate-300 pb-1">Subject Teacher (Subject Class)</div>
         <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-st-profile"> View Student Profile</label>
@@ -9181,7 +9180,6 @@
         <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-st-hw"> Send Assignment / HW</label>
       </div>
 
-      <!-- Class Teacher -->
       <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-300 space-y-2">
         <div class="font-black text-emerald-950 uppercase border-b border-emerald-300 pb-1">Class Teacher (Assigned + Subject)</div>
         <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-att"> Assigned Class Attendance</label>
@@ -9192,7 +9190,6 @@
         <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-hw"> Send Assignment / HW</label>
       </div>
 
-      <!-- Student / Parent -->
       <div class="p-3 rounded-lg bg-sky-50 border border-sky-300 space-y-2">
         <div class="font-black text-sky-950 uppercase border-b border-sky-300 pb-1">Student / Parent Profile</div>
         <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-sp-hw"> View Homework</label>
@@ -9225,6 +9222,61 @@
     };
   }
 
+  // Fetched from uploaded SHIKSHA role definitions (Admin / Teacher / Student-Parent)
+  function getUploadedRoleMenuConfig(role) {
+    if (role === "admin") {
+      return [
+        { tab: "home", label: "Home & Notices", short: "Home", icon: "fa-house" },
+        { tab: "students", label: "Student Directory", short: "Students", icon: "fa-users" },
+        { tab: "attendance", label: "Attendance & Report", short: "Attend", icon: "fa-calendar-check" },
+        { tab: "faculty", label: "Faculty & Salary", short: "Faculty", icon: "fa-chalkboard-user" },
+        { tab: "fees", label: "Fees & Analytics", short: "Fees", icon: "fa-indian-rupee-sign" },
+        { tab: "finance", label: "Income & Expense", short: "Finance", icon: "fa-chart-pie" },
+        { tab: "homework", label: "Homework Diary", short: "HW", icon: "fa-book-open" },
+        { tab: "notes", label: "Study Notes & AI Test", short: "Notes", icon: "fa-book-bookmark" },
+        { tab: "aitests", label: "AI Online Tests", short: "AI Tests", icon: "fa-robot" },
+        { tab: "exams", label: "Exams & Results", short: "Exams", icon: "fa-file-lines" },
+        { tab: "timetable", label: "Timetable & PTM", short: "PTM", icon: "fa-calendar-days" },
+        { tab: "chat", label: "Call & Chat", short: "Call/Chat", icon: "fa-phone-volume" },
+        { tab: "leaves", label: "Approve Leaves", short: "Leaves", icon: "fa-envelope-open-text" },
+        { tab: "daycalc", label: "Day Salary & Fee Calc", short: "Day Calc", icon: "fa-calculator" },
+        { tab: "backup", label: "Backup & Reset", short: "Backup", icon: "fa-cloud-arrow-up" }
+      ];
+    }
+    if (role === "teacher") {
+      return [
+        { tab: "home", label: "Faculty Home", short: "Home", icon: "fa-house" },
+        { tab: "students", label: "Students & Behavior", short: "Students", icon: "fa-users" },
+        { tab: "attendance", label: "Mark Attendance", short: "Attend", icon: "fa-calendar-check" },
+        { tab: "aitests", label: "Create AI Tests", short: "AI Tests", icon: "fa-robot" },
+        { tab: "exams", label: "Upload Marks", short: "Marks", icon: "fa-file-lines" },
+        { tab: "homework", label: "Post Homework", short: "HW", icon: "fa-book-open" },
+        { tab: "chat", label: "Student Call & Chat", short: "Chat", icon: "fa-comments" },
+        { tab: "timetable", label: "Class Schedule", short: "PTM", icon: "fa-calendar-days" },
+        { tab: "leaves", label: "Review Leaves", short: "Leaves", icon: "fa-envelope-open-text" },
+        { tab: "notes", label: "Upload Notes", short: "Notes", icon: "fa-book-bookmark" }
+      ];
+    }
+    // Parent / Student portal from uploaded SHIKSHA file
+    return [
+      { tab: "home", label: "My Progress & Home", short: "Home", icon: "fa-house" },
+      { tab: "students", label: "My Profile", short: "Profile", icon: "fa-id-card" },
+      { tab: "attendance", label: "My Attendance", short: "Attend", icon: "fa-calendar-check" },
+      { tab: "aitests", label: "Attempt Tests", short: "Tests", icon: "fa-robot" },
+      { tab: "homework", label: "My Homework", short: "HW", icon: "fa-book-open" },
+      { tab: "chat", label: "Ask Teacher (Call/Chat)", short: "Chat", icon: "fa-comments" },
+      { tab: "fees", label: "My Fee Status & UPI Pay", short: "Fees", icon: "fa-indian-rupee-sign" },
+      { tab: "timetable", label: "My Timetable", short: "PTM", icon: "fa-calendar-days" },
+      { tab: "leaves", label: "Apply for Leave", short: "Leave", icon: "fa-envelope-open-text" },
+      { tab: "notes", label: "Download Notes", short: "Notes", icon: "fa-book-bookmark" },
+      { tab: "exams", label: "My Report Card", short: "Result", icon: "fa-file-lines" }
+    ];
+  }
+
+  getRoleMenuItems = function(role) {
+    return getUploadedRoleMenuConfig(role);
+  };
+
   function getTeacherAssignedClassSections(fac) {
     if (!fac) return [];
     const set = new Set();
@@ -9235,9 +9287,7 @@
     if (map && typeof map === "object") {
       Object.values(map).forEach((arr) => {
         if (Array.isArray(arr)) {
-          arr.forEach((cs) => {
-            if (cs && cs !== "NONE") set.add(String(cs).trim().toUpperCase());
-          });
+          arr.forEach((cs) => { if (cs && cs !== "NONE") set.add(String(cs).trim().toUpperCase()); });
         } else if (typeof arr === "string" && arr && arr !== "NONE") {
           set.add(arr.trim().toUpperCase());
         }
@@ -9247,9 +9297,8 @@
   }
 
   function getTeacherAssignedClassesOnly(fac) {
-    const csList = getTeacherAssignedClassSections(fac);
     const clsSet = new Set();
-    csList.forEach((cs) => {
+    getTeacherAssignedClassSections(fac).forEach((cs) => {
       const base = String(cs).split("-")[0].trim();
       if (base) clsSet.add(normalizeClassToken(base));
     });
@@ -9262,8 +9311,7 @@
     if (!assignedCs.length) return true;
     const stuCs = window.getStuClassSection(stu).toUpperCase();
     if (assignedCs.includes(stuCs)) return true;
-    const stuCls = normalizeClassToken(getStuClass(stu));
-    return getTeacherAssignedClassesOnly(fac).includes(stuCls);
+    return getTeacherAssignedClassesOnly(fac).includes(normalizeClassToken(getStuClass(stu)));
   }
 
   function hasTeacherStudentPower(powerKey) {
@@ -9271,9 +9319,7 @@
     if (STATE.currentRole !== "teacher") return false;
     const cfg = getPowerConfig();
     const fac = typeof getCurrentFacultyProfile === "function" ? getCurrentFacultyProfile() : null;
-    if (fac && fac.isClassTeacher === "yes") {
-      return !!cfg.classTeacher[powerKey];
-    }
+    if (fac && fac.isClassTeacher === "yes") return !!cfg.classTeacher[powerKey];
     return !!cfg.subjectTeacher[powerKey];
   }
 
@@ -9293,7 +9339,6 @@
         if (allowedClasses.includes(cur)) sel.value = cur;
       });
     }
-
     if (assignedCs.length) {
       const allowedSecs = Array.from(new Set(assignedCs.map((cs) => String(cs).split("-")[1]).filter(Boolean)));
       if (allowedSecs.length) {
@@ -9326,61 +9371,38 @@
       const allowMarks = isCT ? !!cfg.classTeacher.marks : !!cfg.subjectTeacher.marks;
       const allowHw = isCT ? !!cfg.classTeacher.homework : !!cfg.subjectTeacher.homework;
 
-      const attSide = document.getElementById("side-tab-attendance");
-      const attMob = document.getElementById("m-tab-attendance");
-      if (attSide) attSide.classList.toggle("hidden", !allowAtt);
-      if (attMob) attMob.classList.toggle("hidden", !allowAtt);
-      if (!allowAtt && STATE.activePortalTab === "attendance") switchPortalTab("home");
+      ["attendance", "students", "chat", "exams", "homework"].forEach((tabKey) => {
+        const permitted = tabKey === "attendance" ? allowAtt
+          : tabKey === "students" ? allowProfile
+          : tabKey === "chat" ? (allowChat || allowCall)
+          : tabKey === "exams" ? allowMarks
+          : allowHw;
+        const sBtn = document.getElementById(`side-tab-${tabKey}`);
+        const mBtn = document.getElementById(`m-tab-${tabKey}`);
+        if (sBtn) sBtn.classList.toggle("hidden", !permitted);
+        if (mBtn) mBtn.classList.toggle("hidden", !permitted);
+        if (!permitted && STATE.activePortalTab === tabKey) switchPortalTab("home");
+      });
 
-      const stuSide = document.getElementById("side-tab-students");
-      const stuMob = document.getElementById("m-tab-students");
-      if (stuSide) stuSide.classList.toggle("hidden", !allowProfile);
-      if (stuMob) stuMob.classList.toggle("hidden", !allowProfile);
-      if (!allowProfile && STATE.activePortalTab === "students") switchPortalTab("home");
-
-      const chatSide = document.getElementById("side-tab-chat");
-      const chatMob = document.getElementById("m-tab-chat");
-      const allowComm = allowChat || allowCall;
-      if (chatSide) chatSide.classList.toggle("hidden", !allowComm);
-      if (chatMob) chatMob.classList.toggle("hidden", !allowComm);
-      if (!allowComm && STATE.activePortalTab === "chat") switchPortalTab("home");
-
-      const exmSide = document.getElementById("side-tab-exams");
-      const exmMob = document.getElementById("m-tab-exams");
-      if (exmSide) exmSide.classList.toggle("hidden", !allowMarks);
-      if (exmMob) exmMob.classList.toggle("hidden", !allowMarks);
-      if (!allowMarks && STATE.activePortalTab === "exams") switchPortalTab("home");
-
-      const hwSide = document.getElementById("side-tab-homework");
-      const hwMob = document.getElementById("m-tab-homework");
       const hwForm = document.getElementById("homework-create-form");
-      if (hwSide) hwSide.classList.toggle("hidden", !allowHw);
-      if (hwMob) hwMob.classList.toggle("hidden", !allowHw);
       if (hwForm) hwForm.classList.toggle("hidden", !allowHw);
-      if (!allowHw && STATE.activePortalTab === "homework") switchPortalTab("home");
-
       filterTeacherAssignedDropdowns();
     }
 
     if (STATE.currentRole === "parent") {
       const sp = cfg.studentParent;
-      const hwSide = document.getElementById("side-tab-homework");
-      const hwMob = document.getElementById("m-tab-homework");
-      if (hwSide) hwSide.classList.toggle("hidden", !sp.homework);
-      if (hwMob) hwMob.classList.toggle("hidden", !sp.homework);
-      if (!sp.homework && STATE.activePortalTab === "homework") switchPortalTab("home");
-
-      const chatSide = document.getElementById("side-tab-chat");
-      const chatMob = document.getElementById("m-tab-chat");
-      if (chatSide) chatSide.classList.toggle("hidden", !sp.callChatTeachers);
-      if (chatMob) chatMob.classList.toggle("hidden", !sp.callChatTeachers);
-      if (!sp.callChatTeachers && STATE.activePortalTab === "chat") switchPortalTab("home");
-
-      const feesSide = document.getElementById("side-tab-fees");
-      const feesMob = document.getElementById("m-tab-fees");
-      if (feesSide) feesSide.classList.toggle("hidden", !sp.upiFees);
-      if (feesMob) feesMob.classList.toggle("hidden", !sp.upiFees);
-      if (!sp.upiFees && STATE.activePortalTab === "fees") switchPortalTab("home");
+      const mapTabs = [
+        ["homework", sp.homework],
+        ["chat", sp.callChatTeachers],
+        ["fees", sp.upiFees]
+      ];
+      mapTabs.forEach(([t, ok]) => {
+        const sBtn = document.getElementById(`side-tab-${t}`);
+        const mBtn = document.getElementById(`m-tab-${t}`);
+        if (sBtn) sBtn.classList.toggle("hidden", !ok);
+        if (mBtn) mBtn.classList.toggle("hidden", !ok);
+        if (!ok && STATE.activePortalTab === t) switchPortalTab("home");
+      });
 
       ["attendance", "notes", "aitests", "leaves", "timetable", "exams"].forEach((t) => {
         const sBtn = document.getElementById(`side-tab-${t}`);
@@ -9459,7 +9481,6 @@
     alert("Role powers saved & applied!");
   }
 
-  // Filter Students Directory strictly to Teacher's assigned subject/class sections
   const _origRenderStudentsPA = typeof renderStudents === "function" ? renderStudents : null;
   if (_origRenderStudentsPA) {
     renderStudents = function() {
@@ -9468,11 +9489,7 @@
         if (fac) {
           const allOrig = STATE.students;
           STATE.students = (allOrig || []).filter((s) => isStudentInTeacherScope(s, fac));
-          try {
-            _origRenderStudentsPA();
-          } finally {
-            STATE.students = allOrig;
-          }
+          try { _origRenderStudentsPA(); } finally { STATE.students = allOrig; }
           return;
         }
       }
@@ -9480,7 +9497,6 @@
     };
   }
 
-  // Filter Teacher Chat/Call contacts strictly to their subject/class students & enforce Call/Chat toggles
   const _origRenderChatListPA = typeof renderChatList === "function" ? renderChatList : null;
   if (_origRenderChatListPA) {
     renderChatList = function() {
@@ -9490,11 +9506,7 @@
         const allowChat = hasTeacherStudentPower("chat");
         const allOrig = STATE.students;
         STATE.students = (allOrig || []).filter((s) => isStudentInTeacherScope(s, fac));
-        try {
-          _origRenderChatListPA();
-        } finally {
-          STATE.students = allOrig;
-        }
+        try { _origRenderChatListPA(); } finally { STATE.students = allOrig; }
         const chatForm = document.querySelector("#portal-tab-chat form");
         if (chatForm) chatForm.classList.toggle("hidden", !allowChat);
         if (!allowCall) {
@@ -9506,7 +9518,6 @@
     };
   }
 
-  // Restrict Class Teacher Attendance strictly to their assigned class
   const _origRenderAttChipsPA = typeof renderAttendanceClassChips === "function" ? renderAttendanceClassChips : null;
   if (_origRenderAttChipsPA) {
     renderAttendanceClassChips = function() {
@@ -9526,22 +9537,6 @@
     };
   }
 
-  // Include Exams & Results for Student/Parent role when studentRelated power is enabled
-  const _origGetRoleMenuItemsPA = typeof getRoleMenuItems === "function" ? getRoleMenuItems : null;
-  if (_origGetRoleMenuItemsPA) {
-    getRoleMenuItems = function(role) {
-      const items = _origGetRoleMenuItemsPA(role);
-      if (role === "teacher") {
-        items.splice(3, 0, { tab: "exams", label: "Upload Marks & Results", short: "Marks", icon: "fa-file-lines" });
-      }
-      if (role === "parent" && !items.some((x) => x.tab === "exams")) {
-        items.push({ tab: "exams", label: "My Report Card", short: "Result", icon: "fa-file-lines" });
-      }
-      return items;
-    };
-  }
-
-  // Hook into authorizeRole, switchPortalTab, and DOMContentLoaded so powers apply automatically
   const _origAuthorizeRolePA = typeof authorizeRole === "function" ? authorizeRole : null;
   if (_origAuthorizeRolePA) {
     authorizeRole = function() {
