@@ -11133,203 +11133,156 @@
   });
 </script>
 
-<style id="v12-pure-white-jetblack-borders-invert-active">
-  /* 1. FULL WHITE BACKGROUND EVERYWHERE (INCLUDING EVERY CARD, SOCIAL BUTTON, KPI, QR PAGE, BADGE & ICON BOX) */
-  html,
-  body,
-  header,
-  header > div,
-  footer,
-  #mobile-bottom-nav,
-  aside,
-  #view-public,
-  #view-public section,
-  #view-gallery,
-  #view-public-faculty,
+<style id="v13-parent-my-attendance-and-qr-sheet-fix">
+  /* Fix View Student QR (#view-qr-scan-sheet): pure white boxes, bold jet-black text, crisp black borders */
   #view-qr-scan-sheet,
   #view-qr-scan-sheet > div,
-  #view-portal,
-  #mobile-login-screen,
-  .portal-card,
-  .sharp-panel,
-  .sharp-btn,
-  #role-quick-menu-grid button,
-  .portal-card a[href*="youtube.com"],
-  .portal-card a[href*="facebook.com"],
-  .portal-card a[href*="whatsapp.com"],
-  .portal-card [class*="bg-[#070d1d]"],
-  .portal-card [class*="bg-[#0b1329]"],
-  .portal-card [class*="bg-[#080f24]"],
-  .portal-card [class*="bg-[#0e1730]"],
-  .portal-card [class*="bg-blue-950"],
-  .portal-card [class*="bg-emerald-950"],
-  .portal-card [class*="bg-rose-950"],
-  .portal-card [class*="bg-indigo-950"],
-  .portal-card [class*="bg-amber-950"],
-  .portal-card [class*="bg-sky-950"],
-  .portal-card [class*="bg-slate-900"],
-  .portal-card [class*="bg-slate-800"],
-  span[class*="bg-slate-800"],
-  span[class*="bg-slate-900"],
-  span[class*="bg-indigo-950"],
-  span[class*="bg-emerald-950"],
-  span[class*="bg-rose-950"],
-  table, thead, tbody, tr, td, th,
-  input, select, textarea, button {
+  #view-qr-scan-sheet div,
+  #view-qr-scan-sheet section,
+  #view-qr-scan-sheet span,
+  #view-qr-scan-sheet p,
+  #view-qr-scan-sheet h1,
+  #view-qr-scan-sheet h2,
+  #view-qr-scan-sheet h3,
+  #view-qr-scan-sheet h4,
+  #view-qr-scan-sheet b,
+  #view-qr-scan-sheet strong,
+  #view-qr-scan-sheet label,
+  #qr-sheet-body,
+  #qr-sheet-body > div,
+  #qr-sheet-body div,
+  #qr-sheet-chart-wrap {
     background-color: #ffffff !important;
     background-image: none !important;
-  }
-
-  /* 2. FULL TEXT IN BOLD JET-BLACK (#000000) EVERYWHERE */
-  body,
-  body h1, body h2, body h3, body h4, body h5, body h6,
-  body p, body span, body b, body strong, body label,
-  body a, body button, body td, body th, body li,
-  body option, body input, body select, body textarea {
     color: #000000 !important;
     font-weight: 800 !important;
     text-shadow: none !important;
+    opacity: 1 !important;
   }
-  body h1, body h2, body h3, body h4,
-  body button, body th, body b, body strong {
-    font-weight: 900 !important;
-  }
-
-  /* 3. CLEAN BLACK BORDER ON EVERY BOX, CARD, PANEL, TAB & BUTTON */
-  .sharp-panel,
-  .portal-card,
-  .sharp-btn,
-  #role-quick-menu-grid button,
-  aside > div > div:first-child,
-  #desktop-sidebar-nav button,
-  #att-class-chips button,
-  button,
-  a.sharp-btn,
-  input,
-  select,
-  textarea {
+  #view-qr-scan-sheet > div,
+  #qr-sheet-body > div,
+  #qr-sheet-chart-wrap {
     border: 1.5px solid #000000 !important;
   }
 
-  /* 4. KEEP COLORFUL CRISP ICONS */
-  i.fa-solid, i.fa-regular, i.fa-brands {
-    font-weight: 900 !important;
-    opacity: 1 !important;
-    filter: none !important;
+  /* Parent "My Attendance" isolation: hide admin/teacher bulk controls & show only parent's own child */
+  body.role-parent-view #att-class-chips,
+  body.role-parent-view #btn-mark-holiday,
+  body.role-parent-view #btn-save-attendance {
+    display: none !important;
   }
-  .fa-house, .fa-bullhorn, .fa-bell, .fa-key, .fa-bolt { color: #d97706 !important; }
-  .fa-users, .fa-user-graduate, .fa-chalkboard-user, .fa-circle-info, .fa-language { color: #1d4ed8 !important; }
-  .fa-user-check, .fa-circle-check, .fa-check, .fa-check-double, .fa-check-circle, .fa-indian-rupee-sign, .fa-wallet, .fa-qrcode { color: #16a34a !important; }
-  .fa-chart-pie, .fa-chart-column, .fa-chart-line, .fa-calculator, .fa-file-pdf, .fa-receipt { color: #7c3aed !important; }
-  .fa-book, .fa-book-open, .fa-file-pen, .fa-id-card, .fa-calendar-days, .fa-calendar-xmark, .fa-clock { color: #0d9488 !important; }
-  .fa-comments, .fa-phone, .fa-phone-volume, .fa-paper-plane, .fa-robot, .fa-wand-magic-sparkles { color: #0284c7 !important; }
-  .fa-right-from-bracket, .fa-phone-slash, .fa-trash, .fa-triangle-exclamation, .fa-ban { color: #dc2626 !important; }
-  .fa-cloud-arrow-up, .fa-download, .fa-rotate-left, .fa-fingerprint, .fa-images, .fa-folder-open { color: #db2777 !important; }
-  .fa-youtube { color: #dc2626 !important; }
-  .fa-facebook { color: #1d4ed8 !important; }
-  .fa-whatsapp { color: #16a34a !important; }
-
-  /* 5. INVERT COLOR (BLACK BG + BOLD WHITE TEXT) WHEN BUTTON / TAB IS ACTIVE OR CLICKED */
-  #desktop-sidebar-nav button.bg-indigo-600,
-  #desktop-sidebar-nav button.active,
-  #student-status-filter-bar button.bg-indigo-600,
-  #att-class-chips button.bg-indigo-600,
-  #att-class-chips button.active,
-  button.is-active-tab,
-  button:active,
-  a.sharp-btn:active {
-    background-color: #000000 !important;
-    background-image: none !important;
-    color: #ffffff !important;
-    border: 2px solid #000000 !important;
-  }
-  #desktop-sidebar-nav button.bg-indigo-600 *,
-  #desktop-sidebar-nav button.active *,
-  #student-status-filter-bar button.bg-indigo-600 *,
-  #att-class-chips button.bg-indigo-600 *,
-  #att-class-chips button.active *,
-  button.is-active-tab *,
-  button:active *,
-  a.sharp-btn:active * {
-    color: #ffffff !important;
-    font-weight: 900 !important;
+  body.role-parent-view #attendance-list-container input[type="radio"],
+  body.role-parent-view #attendance-list-container button {
+    pointer-events: none;
   }
 </style>
 
 <script>
-  function syncActiveInvertTabsV12() {
-    // Enforce white backgrounds + black borders on containers/inputs/buttons while preserving colorful icons
-    document.querySelectorAll("input, select, textarea").forEach((el) => {
-      el.style.setProperty("background-color", "#ffffff", "important");
-      el.style.setProperty("background-image", "none", "important");
-      el.style.setProperty("color", "#000000", "important");
-      el.style.setProperty("border", "1.5px solid #000000", "important");
-      el.style.setProperty("font-weight", "800", "important");
+  function getParentMatchedStudentsV13() {
+    const allStus = Array.isArray(window.STATE?.students) ? window.STATE.students : [];
+    const user = window.STATE?.currentUser || {};
+    const mob = String(user.phone || user.mobile || window.STATE?.loginMobile || "").replace(/\D/g, "").slice(-10);
+    const sid = String(user.id || window.STATE?.selectedStudentId || "").trim();
+    let matched = allStus.filter((s) => {
+      const sId = String(s.id || s.regNo || "").trim();
+      const pMob = String(s.phone || s.fatherPhone || s.motherPhone || "").replace(/\D/g, "").slice(-10);
+      return (sid && sId === sid) || (mob && pMob && pMob === mob);
     });
-
-    // Clear any leftover dark inline styles on cards/badges/panels
-    document.querySelectorAll(".portal-card, .sharp-panel, #role-quick-menu-grid button, #view-qr-scan-sheet, #view-qr-scan-sheet > div").forEach((el) => {
-      el.style.setProperty("background-color", "#ffffff", "important");
-      el.style.setProperty("background-image", "none", "important");
-      el.style.setProperty("border", "1.5px solid #000000", "important");
-    });
-
-    // Apply inverted colors (#000000 bg + #ffffff bold text) to active sidebar tabs, status filter buttons, and class tabs
-    const activeSelectors = [
-      "#desktop-sidebar-nav button.bg-indigo-600",
-      "#student-status-filter-bar button.bg-indigo-600",
-      "#att-class-chips button.bg-indigo-600"
-    ];
-    document.querySelectorAll("#desktop-sidebar-nav button, #student-status-filter-bar button, #att-class-chips button").forEach((b) => {
-      const isAct = b.classList.contains("bg-indigo-600") || b.classList.contains("active");
-      if (isAct) {
-        b.classList.add("is-active-tab");
-        b.style.setProperty("background-color", "#000000", "important");
-        b.style.setProperty("background-image", "none", "important");
-        b.style.setProperty("color", "#ffffff", "important");
-        b.style.setProperty("border", "2px solid #000000", "important");
-        b.querySelectorAll("span, i").forEach((ch) => {
-          ch.style.setProperty("color", "#ffffff", "important");
-          ch.style.setProperty("font-weight", "900", "important");
-        });
-      } else {
-        b.classList.remove("is-active-tab");
-        b.style.setProperty("background-color", "#ffffff", "important");
-        b.style.setProperty("background-image", "none", "important");
-        b.style.setProperty("color", "#000000", "important");
-        b.style.setProperty("border", "1.5px solid #000000", "important");
-        b.querySelectorAll("span").forEach((sp) => {
-          sp.style.setProperty("color", "#000000", "important");
-          sp.style.setProperty("font-weight", "900", "important");
-        });
-      }
-    });
+    if (!matched.length && allStus.length) matched = [allStus[0]];
+    return matched;
   }
 
-  const _origRenderAllViewsV12 = typeof renderAllViews === "function" ? renderAllViews : null;
-  if (_origRenderAllViewsV12) {
-    renderAllViews = function() {
-      const r = _origRenderAllViewsV12.apply(this, arguments);
-      syncActiveInvertTabsV12();
+  function applyParentMyAttendanceIsolationV13() {
+    const isParent = String(window.STATE?.currentRole || "").toLowerCase() === "parent";
+    document.body.classList.toggle("role-parent-view", isParent);
+
+    // Fix View QR sheet boxes & chart colors
+    const qrSheet = document.getElementById("view-qr-scan-sheet");
+    if (qrSheet) {
+      qrSheet.querySelectorAll("div, span, p, h1, h2, h3, h4, b, strong, label").forEach((el) => {
+        el.style.setProperty("background-color", "#ffffff", "important");
+        el.style.setProperty("background-image", "none", "important");
+        el.style.setProperty("color", "#000000", "important");
+        el.style.setProperty("font-weight", "800", "important");
+      });
+      qrSheet.querySelectorAll("#qr-sheet-body > div, #qr-sheet-chart-wrap").forEach((box) => {
+        box.style.setProperty("border", "1.5px solid #000000", "important");
+      });
+    }
+
+    if (!isParent) return;
+
+    const myStus = getParentMatchedStudentsV13();
+    const myIds = new Set(myStus.map((s) => String(s.id || s.regNo || s.name)));
+
+    // 1. Attendance table: keep ONLY parent's own child row(s)
+    const attBody = document.getElementById("attendance-list-container");
+    if (attBody && myIds.size) {
+      const rows = Array.from(attBody.querySelectorAll("tr"));
+      if (rows.length) {
+        rows.forEach((tr) => {
+          const txt = tr.textContent || "";
+          const keep = myStus.some((s) => txt.includes(String(s.name || "")) || txt.includes(String(s.regNo || s.id || "")));
+          tr.style.display = keep ? "" : "none";
+        });
+      } else {
+        attBody.innerHTML = myStus.map((s) => `
+          <tr>
+            <td class="p-3 font-black text-black"><span class="px-2 py-0.5 border border-black mr-2">${s.regNo || s.id || "STU"}</span>${s.name || "Student"} (${s.className || s.class || "-"})</td>
+            <td class="p-3 text-center"><span class="inline-block w-5 h-5 rounded-full border-2 border-black"></span></td>
+            <td class="p-3 text-center"><span class="inline-block w-5 h-5 rounded-full border-2 border-black"></span></td>
+            <td class="p-3 text-center"><span class="inline-block w-5 h-5 rounded-full border-2 border-black"></span></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    // 2. Attendance report table: keep ONLY parent's own child row(s)
+    const repBody = document.getElementById("att-report-screen-body");
+    if (repBody && myIds.size) {
+      const rRows = Array.from(repBody.querySelectorAll("tr"));
+      if (rRows.length) {
+        rRows.forEach((tr) => {
+          const txt = tr.textContent || "";
+          const keep = myStus.some((s) => txt.includes(String(s.name || "")) || txt.includes(String(s.regNo || s.id || "")));
+          tr.style.display = keep ? "" : "none";
+        });
+      }
+    }
+  }
+
+  const _origRenderAttListV13 = typeof renderAttendanceList === "function" ? renderAttendanceList : null;
+  if (_origRenderAttListV13) {
+    renderAttendanceList = function() {
+      const r = _origRenderAttListV13.apply(this, arguments);
+      setTimeout(applyParentMyAttendanceIsolationV13, 25);
       return r;
     };
   }
-  const _origSwitchPortalTabV12 = typeof switchPortalTab === "function" ? switchPortalTab : null;
-  if (_origSwitchPortalTabV12) {
-    switchPortalTab = function() {
-      const r = _origSwitchPortalTabV12.apply(this, arguments);
-      setTimeout(syncActiveInvertTabsV12, 30);
+  const _origRenderAttRepV13 = typeof renderAttendanceReportTable === "function" ? renderAttendanceReportTable : null;
+  if (_origRenderAttRepV13) {
+    renderAttendanceReportTable = function() {
+      const r = _origRenderAttRepV13.apply(this, arguments);
+      setTimeout(applyParentMyAttendanceIsolationV13, 25);
+      return r;
+    };
+  }
+  const _origRenderAllV13 = typeof renderAllViews === "function" ? renderAllViews : null;
+  if (_origRenderAllV13) {
+    renderAllViews = function() {
+      const r = _origRenderAllV13.apply(this, arguments);
+      setTimeout(applyParentMyAttendanceIsolationV13, 40);
       return r;
     };
   }
 
   document.addEventListener("click", () => {
-    setTimeout(syncActiveInvertTabsV12, 20);
+    setTimeout(applyParentMyAttendanceIsolationV13, 30);
   });
   window.addEventListener("DOMContentLoaded", () => {
-    syncActiveInvertTabsV12();
-    setTimeout(syncActiveInvertTabsV12, 150);
-    setTimeout(syncActiveInvertTabsV12, 600);
+    applyParentMyAttendanceIsolationV13();
+    setTimeout(applyParentMyAttendanceIsolationV13, 180);
+    setTimeout(applyParentMyAttendanceIsolationV13, 600);
   });
 </script>
 </body>
