@@ -1306,6 +1306,68 @@
                             </div>
                         </div>
 
+                        <!-- STUDENT UPI PAYMENT PORTAL (ONLY FOR STUDENT/PARENT — NEVER MARKS PAID DIRECTLY) -->
+                        <div id="student-upi-pay-portal" class="hidden sharp-panel portal-card bg-[#0b1329] border-sky-700/70 p-4 space-y-3 text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                                <div>
+                                    <h4 class="font-black uppercase text-sky-400"><i class="fa-solid fa-qrcode mr-1.5"></i> Pay Fees via Official Admin QR / UPI ID / UPI Number</h4>
+                                    <p class="text-[11px] text-slate-300">Scan QR ya UPI ID / UPI Number par payment karein aur neeche details submit karein. Admin ke <b>Mark As Paid</b> karne par aapki ID Paid mark hogi.</p>
+                                </div>
+                                <button type="button" onclick="openUpiQrModal()" class="sharp-btn px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold">
+                                    <i class="fa-solid fa-qrcode mr-1"></i> Open Pay QR
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center bg-[#070d1d] border border-slate-800 p-3 rounded-lg">
+                                <div class="flex justify-center">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi://pay?pa=shikshajhs@ptyes%26pn=SHIKSHA%20COACHING%20INSTITUTE%26cu=INR" alt="Admin UPI QR" class="w-32 h-32 bg-white p-1 rounded border border-slate-600">
+                                </div>
+                                <div class="md:col-span-2 space-y-2">
+                                    <div class="flex items-center justify-between p-2 rounded bg-[#0b1329] border border-slate-700">
+                                        <span><b>Official UPI ID:</b> <span class="font-mono text-emerald-400">shikshajhs@ptyes</span></span>
+                                        <button type="button" onclick="copyUpiId()" class="sharp-btn px-2.5 py-1 bg-slate-800 text-white font-bold text-[11px]">Copy UPI ID</button>
+                                    </div>
+                                    <div class="flex items-center justify-between p-2 rounded bg-[#0b1329] border border-slate-700">
+                                        <span><b>Official UPI Number:</b> <span id="stu-admin-upi-num" class="font-mono text-amber-300">8840762198</span></span>
+                                        <button type="button" onclick="copyUpiNumber()" class="sharp-btn px-2.5 py-1 bg-slate-800 text-white font-bold text-[11px]">Copy Number</button>
+                                    </div>
+                                    <p class="text-[11px] text-amber-300 font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> Payment ke baad amount aur UTR/Transaction ID submit karte hi Admin ke WhatsApp aur Fees Updates tab me notification chala jayega.</p>
+                                </div>
+                            </div>
+
+                            <form onsubmit="submitStudentUpiPaymentRequest(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                                <div>
+                                    <label class="block font-bold mb-1">Month(s) *</label>
+                                    <input type="text" id="stu-upi-months" required placeholder="e.g. Apr 2026" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">Paid Amount (₹) *</label>
+                                    <input type="number" id="stu-upi-amount" required min="1" placeholder="Amount" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-emerald-300 p-2 font-black">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1">UPI UTR / Ref No. *</label>
+                                    <input type="text" id="stu-upi-utr" required placeholder="12-digit UTR / Ref ID" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-mono">
+                                </div>
+                                <div>
+                                    <button type="submit" class="sharp-btn w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black">
+                                        <i class="fa-solid fa-paper-plane mr-1"></i> Notify Admin Paid
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- FEES UPDATES / PAYMENT VERIFICATION QUEUE (ADMIN MARKS AS PAID HERE) -->
+                        <div id="fees-updates-panel" class="sharp-panel portal-card bg-[#0b1329] border-amber-600/60 p-4 space-y-3 text-xs">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                                <div>
+                                    <h4 class="font-black uppercase text-amber-300"><i class="fa-solid fa-bell mr-1.5"></i> Fees Updates &amp; Admin Verification Queue</h4>
+                                    <p class="text-[11px] text-slate-400">Student UPI payment notifications yahan dikhengi — jab Admin <b>Mark As Paid</b> karega tabhi student ki ID Paid mark hogi</p>
+                                </div>
+                                <span id="fees-updates-pending-pill" class="px-2.5 py-1 rounded bg-amber-950 text-amber-200 border border-amber-700 font-black">0 Pending Verification</span>
+                            </div>
+                            <div id="fees-updates-list" class="space-y-2"></div>
+                        </div>
+
                         <div id="fees-list-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
                     </section>
 
@@ -2275,15 +2337,22 @@
     </div>
 
     <div id="modal-upi-qr" class="fixed inset-0 z-50 bg-slate-950/80 hidden flex items-center justify-center p-4">
-        <div class="sharp-panel bg-white border-slate-800 w-full max-w-xs p-5 text-center relative text-slate-950 space-y-3">
+        <div class="sharp-panel bg-white border-slate-800 w-full max-w-sm p-5 text-center relative text-slate-950 space-y-3">
             <button type="button" onclick="closeModal('modal-upi-qr')" class="absolute top-3 right-3 text-slate-700"><i class="fa-solid fa-xmark"></i></button>
-            <h3 class="text-sm font-black">SHIKSHA APS</h3>
+            <h3 class="text-sm font-black">SHIKSHA APS — Official Fee UPI</h3>
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi://pay?pa=shikshajhs@ptyes%26pn=SHIKSHA%20COACHING%20INSTITUTE%26cu=INR" alt="UPI QR" class="w-44 h-44 mx-auto border border-slate-300 p-1">
-            <div class="sharp-btn bg-slate-100 p-2 border border-slate-400 flex items-center justify-between text-xs font-mono font-bold">
-                <span>shikshajhs@ptyes</span>
-                <button type="button" onclick="copyUpiId()" class="px-2 py-0.5 bg-white border border-slate-400 rounded"><i class="fa-regular fa-copy"></i></button>
+            <div class="space-y-1.5 text-xs">
+                <div class="sharp-btn bg-slate-100 p-2 border border-slate-400 flex items-center justify-between font-mono font-bold">
+                    <span>UPI ID: shikshajhs@ptyes</span>
+                    <button type="button" onclick="copyUpiId()" class="px-2 py-0.5 bg-white border border-slate-400 rounded"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <div class="sharp-btn bg-emerald-50 p-2 border border-emerald-400 flex items-center justify-between font-mono font-bold text-emerald-950">
+                    <span>UPI Number: <span id="modal-admin-upi-num">8840762198</span></span>
+                    <button type="button" onclick="copyUpiNumber()" class="px-2 py-0.5 bg-white border border-emerald-400 rounded text-emerald-800"><i class="fa-regular fa-copy"></i></button>
+                </div>
             </div>
         </div>
+    </div>
     </div>
 
     <!-- AI Test Generator Modal (Step 1: Generate & Review/Edit MCQs + Class & Student Multi-Checkboxes -> Step 2: Publish) -->
@@ -9564,5 +9633,465 @@
     }, 100);
   });
 </script>
+
+<script>
+  // ================= FEE VERIFICATION QUEUE + STRICT REPORT CARD & POWER ASSIGN RULES =================
+  STATE.feeUpdateNotifications = safeJsonParse("edu_erp_iam27nw_fee_updates", []);
+
+  // Ensure studentParent power config includes explicit `reportCard: false` by default (optional, enabled when Admin gives power)
+  DEFAULT_POWER_CONFIG.studentParent = {
+    homework: true,
+    callChatTeachers: true,
+    upiFees: true,
+    reportCard: false,
+    studentRelated: true
+  };
+
+  getPowerConfig = function() {
+    const saved = safeJsonParse("edu_erp_iam27nw_power_config", null);
+    return {
+      subjectTeacher: { ...DEFAULT_POWER_CONFIG.subjectTeacher, ...(saved?.subjectTeacher || {}) },
+      classTeacher: { ...DEFAULT_POWER_CONFIG.classTeacher, ...(saved?.classTeacher || {}) },
+      studentParent: { ...DEFAULT_POWER_CONFIG.studentParent, ...(saved?.studentParent || {}) }
+    };
+  };
+
+  function copyUpiNumber() {
+    const num = cleanPhone(STATE.adminUser?.phone || DEFAULT_ADMIN.phone) || "8840762198";
+    navigator.clipboard?.writeText(num);
+    alert("Admin UPI Number Copied: " + num);
+  }
+
+  // Inject "My Report Card" checkbox inside Power Assign Modal -> Student / Parent Profile card
+  (function injectReportCardPowerCheckbox() {
+    const relatedInp = document.getElementById("pa-sp-related");
+    if (relatedInp && !document.getElementById("pa-sp-reportcard")) {
+      const lbl = document.createElement("label");
+      lbl.className = "flex items-center gap-2 font-bold cursor-pointer text-indigo-900";
+      lbl.innerHTML = `<input type="checkbox" id="pa-sp-reportcard"> Show My Report Card Tab`;
+      relatedInp.closest("label").insertAdjacentElement("beforebegin", lbl);
+    }
+  })();
+
+  const _origPopulatePA = populatePowerAssignModalInputs;
+  populatePowerAssignModalInputs = function() {
+    _origPopulatePA();
+    const cfg = getPowerConfig();
+    const rcChk = document.getElementById("pa-sp-reportcard");
+    if (rcChk) rcChk.checked = !!cfg.studentParent.reportCard;
+  };
+
+  const _origSavePA = savePowerAssignConfig;
+  savePowerAssignConfig = function() {
+    if (STATE.currentRole !== "admin") return alert("Admin login required.");
+    const nextCfg = {
+      subjectTeacher: {
+        profile: !!document.getElementById("pa-st-profile")?.checked,
+        chat: !!document.getElementById("pa-st-chat")?.checked,
+        call: !!document.getElementById("pa-st-call")?.checked,
+        marks: !!document.getElementById("pa-st-marks")?.checked,
+        homework: !!document.getElementById("pa-st-hw")?.checked
+      },
+      classTeacher: {
+        attendance: !!document.getElementById("pa-ct-att")?.checked,
+        profile: !!document.getElementById("pa-ct-profile")?.checked,
+        chat: !!document.getElementById("pa-ct-chat")?.checked,
+        call: !!document.getElementById("pa-ct-call")?.checked,
+        marks: !!document.getElementById("pa-ct-marks")?.checked,
+        homework: !!document.getElementById("pa-ct-hw")?.checked
+      },
+      studentParent: {
+        homework: !!document.getElementById("pa-sp-hw")?.checked,
+        callChatTeachers: !!document.getElementById("pa-sp-callchat")?.checked,
+        upiFees: !!document.getElementById("pa-sp-upi")?.checked,
+        reportCard: !!document.getElementById("pa-sp-reportcard")?.checked,
+        studentRelated: !!document.getElementById("pa-sp-related")?.checked
+      }
+    };
+    safeSaveLocal("edu_erp_iam27nw_power_config", nextCfg);
+    applyRolePowerRules();
+    renderAllViews();
+    closeModal("modal-power-assign");
+    alert("Role powers saved & applied!");
+  };
+
+  // Add "Fees Updates" tab for Admin + control Student "My Report Card" tab visibility
+  const _origGetUploadedRoleMenuConfig = getUploadedRoleMenuConfig;
+  getUploadedRoleMenuConfig = function(role) {
+    const items = _origGetUploadedRoleMenuConfig(role);
+    if (role === "admin" && !items.some((x) => x.tab === "feesupdates")) {
+      const feeIdx = items.findIndex((x) => x.tab === "fees");
+      items.splice(feeIdx >= 0 ? feeIdx + 1 : 4, 0, {
+        tab: "feesupdates",
+        label: "Fees Updates",
+        short: "Fee Alerts",
+        icon: "fa-bell"
+      });
+    }
+    return items;
+  };
+
+  // Handle clicking "Fees Updates" tab in Admin sidebar/mobile nav -> opens Fees tab focused on Fees Updates queue
+  const _origSwitchTabBeforeFU = switchPortalTab;
+  switchPortalTab = function(tab) {
+    if (tab === "feesupdates") {
+      _origSwitchTabBeforeFU("fees");
+      setTimeout(() => {
+        document.getElementById("fees-updates-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+      return;
+    }
+    const res = _origSwitchTabBeforeFU(tab);
+    if (tab === "exams" && STATE.currentRole === "parent") {
+      enforceStudentReportCardOnlyMode();
+    }
+    return res;
+  };
+
+  // Enforce Student/Parent Power Rules (including optional My Report Card visibility)
+  const _origApplyRolePowerRules = applyRolePowerRules;
+  applyRolePowerRules = function() {
+    _origApplyRolePowerRules();
+    if (STATE.currentRole === "parent") {
+      const sp = getPowerConfig().studentParent;
+      const rcAllowed = !!sp.reportCard;
+      const exSide = document.getElementById("side-tab-exams");
+      const exMob = document.getElementById("m-tab-exams");
+      if (exSide) exSide.classList.toggle("hidden", !rcAllowed);
+      if (exMob) exMob.classList.toggle("hidden", !rcAllowed);
+      if (!rcAllowed && STATE.activePortalTab === "exams") {
+        switchPortalTab("home");
+      }
+      if (STATE.activePortalTab === "exams" && rcAllowed) {
+        enforceStudentReportCardOnlyMode();
+      }
+    }
+  };
+
+  // ================= STUDENT FEE SUBMISSION -> ADMIN WHATSAPP + IN-APP FEES UPDATES (NO SELF MARK PAID) =================
+  async function submitStudentUpiPaymentRequest(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (STATE.currentRole !== "parent") {
+      return alert("Only Student / Parent can submit UPI fee payment notification here.");
+    }
+    const stu = (STATE.students || []).find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+    if (!stu) return alert("Student profile not found.");
+
+    const months = (document.getElementById("stu-upi-months")?.value || "").trim();
+    const amount = Math.max(1, Number(document.getElementById("stu-upi-amount")?.value || 0));
+    const utr = (document.getElementById("stu-upi-utr")?.value || "").trim();
+    if (!months || !utr) return alert("Month aur UPI UTR / Reference Number dono darj karein.");
+
+    const notifItem = {
+      id: "FEEUPD-" + Date.now(),
+      studentId: getStuId(stu),
+      studentName: getStuName(stu),
+      studentClass: getStuClass(stu),
+      months,
+      amount,
+      utr,
+      status: "Pending Verification",
+      date: getTodayKey(),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+
+    STATE.feeUpdateNotifications.unshift(notifItem);
+    safeSaveLocal("edu_erp_iam27nw_fee_updates", STATE.feeUpdateNotifications);
+
+    // Push live alert to Firebase RTDB so Admin gets instant sound + in-app popup
+    try {
+      ensureFirebaseRtdb();
+      if (rtdbInstance) {
+        rtdbInstance.ref(`${RTDB_ROOT}/fee_updates/${notifItem.id}`).set(notifItem).catch(() => {});
+      }
+    } catch (_) {}
+
+    await postToCloud({ action: "syncAll", namespace: "edu_erp_iam27nw_v1", feeUpdateNotifications: STATE.feeUpdateNotifications });
+
+    // Open Admin WhatsApp with complete payment verification message
+    const adminPhone = cleanPhone(STATE.adminUser?.phone || DEFAULT_ADMIN.phone) || "8840762198";
+    const waText = `*SHIKSHA APS — FEE PAYMENT UPDATE*\nStudent: *${notifItem.studentName}* (${notifItem.studentId})\nClass: *${notifItem.studentClass}*\nMonths: *${notifItem.months}*\nAmount Paid: *₹${notifItem.amount}*\nUPI UTR/Ref: *${notifItem.utr}*\nDate: ${notifItem.date} ${notifItem.time}\n\n_Please verify and Mark As Paid in SHIKSHA APS Admin Portal._`;
+    window.open(`https://wa.me/91${adminPhone}?text=${encodeURIComponent(waText)}`, "_blank");
+
+    e.target.reset();
+    renderFeesUpdatesList();
+    alert("Payment notification Admin ke WhatsApp aur Fees Updates tab me bhej di gayi hai! Jab Admin 'Mark As Paid' karenge tab aapki ID Paid mark hogi.");
+  }
+
+  async function adminMarkFeeUpdateAsPaid(notifId) {
+    if (STATE.currentRole !== "admin") {
+      return alert("Sirf Admin hi 'Mark As Paid' kar sakta hai.");
+    }
+    const item = (STATE.feeUpdateNotifications || []).find((x) => String(x.id) === String(notifId));
+    if (!item) return;
+    if (item.status === "Paid") return alert("Already marked as Paid.");
+
+    const stu = (STATE.students || []).find((x) => String(getStuId(x)).toLowerCase() === String(item.studentId).toLowerCase());
+    item.status = "Paid";
+    item.verifiedAt = `${getTodayKey()} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+
+    const rec = {
+      id: "RCP-" + Date.now(),
+      studentId: item.studentId,
+      studentName: item.studentName,
+      months: item.months,
+      grossAmount: Number(item.amount || 0),
+      discount: 0,
+      amount: Number(item.amount || 0),
+      mode: `UPI (UTR: ${item.utr})`,
+      status: "Paid",
+      date: getTodayKey()
+    };
+
+    STATE.feePayments.unshift(rec);
+    if (stu) {
+      stu.feePending = Math.max(0, Number(stu.feePending || 0) - Number(item.amount || 0));
+    }
+
+    safeSaveLocal("edu_erp_iam27nw_fee_updates", STATE.feeUpdateNotifications);
+    safeSaveLocal("edu_erp_iam27nw_fee_payments", STATE.feePayments);
+    safeSaveLocal("edu_erp_iam27nw_students", STATE.students);
+
+    try {
+      ensureFirebaseRtdb();
+      if (rtdbInstance) {
+        rtdbInstance.ref(`${RTDB_ROOT}/fee_updates/${item.id}`).set(item).catch(() => {});
+      }
+    } catch (_) {}
+
+    renderAllViews();
+    await postToCloud({ action: "recordFeePayment", payment: rec });
+    if (stu) {
+      await postToCloud({ action: "addStudent", student: { ...stu, photo: "", photo_data: "" } });
+      generateAndSaveReceiptPdf(stu, rec);
+    }
+    alert(`Student ${item.studentName} (${item.studentId}) ki fees ₹${item.amount} ko Admin dwara 'Mark As Paid' kar diya gaya hai!`);
+  }
+
+  function renderFeesUpdatesList() {
+    const box = document.getElementById("fees-updates-list");
+    const pill = document.getElementById("fees-updates-pending-pill");
+    if (!box) return;
+
+    const isAdmin = STATE.currentRole === "admin";
+    let list = STATE.feeUpdateNotifications || [];
+    if (STATE.currentRole === "parent") {
+      list = list.filter((x) => String(x.studentId).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+    }
+
+    const pendingCount = list.filter((x) => x.status !== "Paid").length;
+    if (pill) {
+      pill.innerText = `${pendingCount} Pending Verification`;
+    }
+
+    box.innerHTML = list.map((u) => {
+      const isPaid = u.status === "Paid";
+      return `
+        <div class="sharp-btn p-3 bg-[#070d1d] border ${isPaid ? "border-emerald-700/70" : "border-amber-600/70"} flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-black ${isPaid ? "bg-emerald-950 text-emerald-300 border border-emerald-700" : "bg-amber-950 text-amber-300 border border-amber-700"}">${esc(u.status)}</span>
+              <b class="text-white">${esc(u.studentName)} (${esc(u.studentId)})</b>
+              <span class="text-slate-400">• Class ${esc(u.studentClass)}</span>
+            </div>
+            <div class="text-slate-300">Months: <b>${esc(u.months)}</b> &bull; Amount: <b class="text-emerald-400">₹${Number(u.amount || 0)}</b> &bull; UTR: <span class="font-mono text-sky-300">${esc(u.utr)}</span></div>
+            <div class="text-[10px] text-slate-400">Submitted: ${esc(u.date)} ${esc(u.time || "")} ${u.verifiedAt ? `• Verified Paid: ${esc(u.verifiedAt)}` : ""}</div>
+          </div>
+          ${isAdmin && !isPaid ? `
+            <button type="button" onclick="adminMarkFeeUpdateAsPaid('${esc(u.id)}')" class="sharp-btn px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shrink-0">
+              <i class="fa-solid fa-check-double mr-1"></i> Mark As Paid
+            </button>
+          ` : `<span class="text-[11px] font-black ${isPaid ? "text-emerald-400" : "text-amber-300"}">${isPaid ? "✓ Verified Paid by Admin" : "Awaiting Admin Verification"}</span>`}
+        </div>
+      `;
+    }).join("") || `<p class="text-slate-400 text-[11px]">Abhi koi UPI fee update notification nahi hai.</p>`;
+  }
+
+  // Override renderFees so Students CANNOT access Admin's Collect Fee form; they only see UPI QR/ID/Number submission + their own status
+  const _origRenderFeesStrict = renderFees;
+  renderFees = function() {
+    const isAdmin = STATE.currentRole === "admin";
+    const isStudent = STATE.currentRole === "parent";
+
+    const adminCollector = document.getElementById("inline-fee-collector-card");
+    const adminBanner = document.getElementById("admin-fee-summary-banner");
+    const stuUpiBox = document.getElementById("student-upi-pay-portal");
+    const adminNum = cleanPhone(STATE.adminUser?.phone || DEFAULT_ADMIN.phone) || "8840762198";
+
+    if (document.getElementById("stu-admin-upi-num")) document.getElementById("stu-admin-upi-num").innerText = adminNum;
+    if (document.getElementById("modal-admin-upi-num")) document.getElementById("modal-admin-upi-num").innerText = adminNum;
+
+    if (adminCollector) adminCollector.classList.toggle("hidden", !isAdmin);
+    if (adminBanner) adminBanner.classList.toggle("hidden", !isAdmin);
+    if (stuUpiBox) stuUpiBox.classList.toggle("hidden", !isStudent);
+
+    if (isAdmin) {
+      _origRenderFeesStrict();
+    } else {
+      // Student view: read-only fee status card (NO Collect Fee / Mark Paid button)
+      const box = document.getElementById("fees-list-container");
+      if (box) {
+        const stu = (STATE.students || []).find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+        if (stu) {
+          const due = Number(stu.feePending || 0);
+          box.innerHTML = `
+            <div class="col-span-full sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <b class="text-sm text-white">${esc(getStuName(stu))} (${esc(getStuId(stu))}) — Class ${esc(getStuClass(stu))}</b>
+                <div class="text-xs font-bold mt-1 ${due > 0 ? "text-rose-400" : "text-emerald-400"}">
+                  ${due > 0 ? `Pending Fee Balance: ₹${due}` : "All Fees Cleared (Paid)"}
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded text-xs font-black ${due > 0 ? "bg-rose-950 text-rose-300 border border-rose-700" : "bg-emerald-950 text-emerald-300 border border-emerald-700"}">
+                ${due > 0 ? "DUE: ₹" + due : "VERIFIED PAID"}
+              </span>
+            </div>
+          `;
+        }
+      }
+    }
+    renderFeesUpdatesList();
+  };
+
+  // Block non-admin from calling openCollectFeeModal or submitInlineFeeAndDownloadPdf
+  const _origOpenCollectFeeModal = openCollectFeeModal;
+  openCollectFeeModal = function(sid) {
+    if (STATE.currentRole !== "admin") return alert("Sirf Admin hi fee collect / Mark As Paid kar sakta hai.");
+    return _origOpenCollectFeeModal(sid);
+  };
+
+  const _origSubmitInlineFee = submitInlineFeeAndDownloadPdf;
+  submitInlineFeeAndDownloadPdf = function() {
+    if (STATE.currentRole !== "admin") return alert("Sirf Admin hi fee collect / Mark As Paid kar sakta hai.");
+    return _origSubmitInlineFee();
+  };
+
+  // ================= STRICT STUDENT REPORT CARD ISOLATION (NO UPLOAD MARKS, ONLY OWN REPORT CARD) =================
+  function enforceStudentReportCardOnlyMode() {
+    if (STATE.currentRole !== "parent") return;
+
+    // 1. Completely hide Upload Marks subview and the Exam Marks switcher button for Students
+    const marksSubView = document.getElementById("exams-subview-marks");
+    const btnExamMarks = document.getElementById("btn-mode-exam-marks");
+    const rcSubView = document.getElementById("exams-subview-reportcard");
+    const btnViewRc = document.getElementById("btn-mode-view-rc");
+
+    if (marksSubView) marksSubView.classList.add("hidden");
+    if (btnExamMarks) btnExamMarks.classList.add("hidden");
+    if (rcSubView) rcSubView.classList.remove("hidden");
+    if (btnViewRc) {
+      btnViewRc.className = "sharp-btn px-4 py-2 font-black bg-amber-500 text-slate-950 flex items-center gap-1.5";
+    }
+
+    // 2. Lock Class, Section, Student Dropdown, Search & Bulk Checklist strictly to the logged-in student ONLY
+    const stu = (STATE.students || []).find((x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase());
+    if (!stu) return;
+
+    const mySid = getStuId(stu);
+    const myCls = normalizeClassToken(getStuClass(stu)) || "7th";
+    const mySec = String(stu.section || stu.stuSection || "A").trim().toUpperCase() || "A";
+
+    const brcClass = document.getElementById("brc-class");
+    const brcSec = document.getElementById("brc-section");
+    const rcStuSel = document.getElementById("rc-seg-student");
+    const searchInp = document.getElementById("brc-student-search");
+    const selectAllLbl = document.getElementById("brc-select-all")?.closest("label");
+    const contBtn = document.querySelector("button[onclick*=\"downloadSelectedReportCardsPdf('continuous')\"]");
+    const checklistBox = document.getElementById("brc-students-checklist");
+
+    if (brcClass) {
+      brcClass.innerHTML = `<option value="${esc(myCls)}">Class ${esc(myCls)}</option>`;
+      brcClass.value = myCls;
+      brcClass.disabled = true;
+    }
+    if (brcSec) {
+      brcSec.innerHTML = `<option value="${esc(mySec)}">Section ${esc(mySec)}</option>`;
+      brcSec.value = mySec;
+      brcSec.disabled = true;
+    }
+    if (rcStuSel) {
+      rcStuSel.innerHTML = `<option value="${esc(mySid)}">${esc(getStuName(stu))} (${esc(mySid)})</option>`;
+      rcStuSel.value = mySid;
+      rcStuSel.disabled = true;
+    }
+    if (searchInp && searchInp.parentElement) searchInp.parentElement.classList.add("hidden");
+    if (selectAllLbl) selectAllLbl.classList.add("hidden");
+    if (contBtn) contBtn.classList.add("hidden");
+    if (checklistBox) checklistBox.classList.add("hidden");
+
+    renderReportCardViewOnlyBox();
+  }
+
+  // Prevent students from switching to 'marks' sub-mode or viewing/downloading other students' report cards
+  const _origSwitchExamsSubMode = switchExamsSubMode;
+  switchExamsSubMode = function(mode) {
+    if (STATE.currentRole === "parent") {
+      enforceStudentReportCardOnlyMode();
+      return;
+    }
+    return _origSwitchExamsSubMode(mode);
+  };
+
+  const _origHandleUploadMarksGo = window.handleUploadMarksGo;
+  window.handleUploadMarksGo = function() {
+    if (STATE.currentRole === "parent") return;
+    return _origHandleUploadMarksGo.apply(this, arguments);
+  };
+
+  const _origSaveExamTypeMarksSheet = saveExamTypeMarksSheet;
+  saveExamTypeMarksSheet = function() {
+    if (STATE.currentRole === "parent") return alert("Students cannot upload or edit marks.");
+    return _origSaveExamTypeMarksSheet.apply(this, arguments);
+  };
+
+  const _origFetchStudentsForBulkRC = window.fetchStudentsForBulkReportCard;
+  window.fetchStudentsForBulkReportCard = function() {
+    if (STATE.currentRole === "parent") {
+      enforceStudentReportCardOnlyMode();
+      return;
+    }
+    return _origFetchStudentsForBulkRC.apply(this, arguments);
+  };
+
+  const _origDownloadSelectedRCPdf = downloadSelectedReportCardsPdf;
+  downloadSelectedReportCardsPdf = async function(mode) {
+    if (STATE.currentRole === "parent") {
+      enforceStudentReportCardOnlyMode();
+      return _origDownloadSelectedRCPdf("single");
+    }
+    return _origDownloadSelectedRCPdf(mode);
+  };
+
+  // Watch Firebase RTDB for live student fee updates so Admin receives instant sound + popup notification
+  const _origStartChatLivePolling = startChatLivePolling;
+  startChatLivePolling = function() {
+    _origStartChatLivePolling();
+    try {
+      ensureFirebaseRtdb();
+      if (rtdbInstance) {
+        rtdbInstance.ref(`${RTDB_ROOT}/fee_updates`).on("value", (snap) => {
+          const val = snap.val();
+          if (!val || typeof val !== "object") return;
+          const incoming = Object.values(val).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+          const prevPending = (STATE.feeUpdateNotifications || []).filter((x) => x.status !== "Paid").length;
+          STATE.feeUpdateNotifications = incoming;
+          safeSaveLocal("edu_erp_iam27nw_fee_updates", STATE.feeUpdateNotifications);
+          renderFeesUpdatesList();
+          const newPending = incoming.filter((x) => x.status !== "Paid").length;
+          if (STATE.currentRole === "admin" && newPending > prevPending && incoming[0]) {
+            playNotificationChime();
+            triggerSystemPushNotification(
+              "New Fee Payment Update — SHIKSHA APS",
+              `${incoming[0].studentName} (${incoming[0].studentId}) paid ₹${incoming[0].amount} via UPI (UTR: ${incoming[0].utr}). Tap to Mark As Paid.`,
+              "shiksha-fee-update"
+            );
+          }
+        });
+      }
+    } catch (_) {}
+  };
+</script>
 </body>
+</html>
+
 </html>
