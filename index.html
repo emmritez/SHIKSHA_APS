@@ -569,6 +569,17 @@
             color: #ffffff !important;
         }
 
+    
+        body.light-portal .salary-paid-green {
+            background-color: #dcfce7 !important;
+            color: #15803d !important;
+            border: 1.5px solid #16a34a !important;
+        }
+        body.light-portal .salary-paid-green-text {
+            color: #15803d !important;
+            font-weight: 900 !important;
+        }
+
     </style>
 </head>
 <body class="bg-[#050914] text-slate-100 min-h-screen flex flex-col pt-24 pb-16 md:pb-12">
@@ -1096,15 +1107,23 @@
                                     <input type="number" id="slip-fac-deduction" min="0" value="0" oninput="refreshSalarySlipPreview()" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-rose-300 p-2 font-bold">
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                                 <div>
                                     <label class="block font-bold mb-1">Payment Mode</label>
                                     <select id="slip-fac-mode" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold">
-                                        <option>Cash</option>
                                         <option>UPI</option>
+                                        <option>Cash</option>
                                         <option>Bank Transfer</option>
                                         <option>Cheque</option>
                                     </select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1 text-emerald-300">Faculty UPI ID</label>
+                                    <input type="text" id="slip-fac-upi-id" placeholder="Auto-fetched / Edit UPI ID" oninput="refreshSalarySlipPreview()" class="sharp-btn w-full bg-[#070d1d] border border-emerald-700/70 text-emerald-300 p-2 font-mono font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-bold mb-1 text-amber-300">Faculty UPI No.</label>
+                                    <input type="tel" id="slip-fac-upi-no" maxlength="10" placeholder="Auto-fetched / Edit UPI No." oninput="refreshSalarySlipPreview()" class="sharp-btn w-full bg-[#070d1d] border border-amber-700/70 text-amber-300 p-2 font-mono font-bold">
                                 </div>
                                 <div>
                                     <label class="block font-bold mb-1">Remarks (Optional)</label>
@@ -1306,21 +1325,38 @@
                             </div>
                         </div>
 
-                        <!-- STUDENT UPI PAYMENT PORTAL (ONLY FOR STUDENT/PARENT — NEVER MARKS PAID DIRECTLY) -->
-                        <div id="student-upi-pay-portal" class="hidden sharp-panel portal-card bg-[#0b1329] border-sky-700/70 p-4 space-y-3 text-xs">
+                        <!-- STUDENT UPI PAYMENT PORTAL (ON-SCREEN MONTH-WISE PAID / UNPAID LEDGER + MULTI-MONTH CHECKBOXES + ADMIN QR/UPI) -->
+                        <div id="student-upi-pay-portal" class="hidden sharp-panel portal-card bg-[#0b1329] border-sky-700/70 p-4 space-y-4 text-xs">
                             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
                                 <div>
-                                    <h4 class="font-black uppercase text-sky-400"><i class="fa-solid fa-qrcode mr-1.5"></i> Pay Fees via Official Admin QR / UPI ID / UPI Number</h4>
-                                    <p class="text-[11px] text-slate-300">Scan QR ya UPI ID / UPI Number par payment karein aur neeche details submit karein. Admin ke <b>Mark As Paid</b> karne par aapki ID Paid mark hogi.</p>
+                                    <h4 class="font-black uppercase text-sky-400"><i class="fa-solid fa-layer-group mr-1.5"></i> Student Month-Wise Fee Ledger &amp; Online UPI Payment</h4>
+                                    <p class="text-[11px] text-slate-300">Apne bachhe ke sabhi mahino ka <b>Paid / Unpaid</b> status dekhein, ek ya multiple months select karein, aur Admin QR / UPI ID / UPI Number par pay karke notification bhejein.</p>
                                 </div>
                                 <button type="button" onclick="openUpiQrModal()" class="sharp-btn px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold">
                                     <i class="fa-solid fa-qrcode mr-1"></i> Open Pay QR
                                 </button>
                             </div>
 
+                            <!-- On-Screen Month-Wise Paid / Unpaid Table with Checkboxes (Matches Admin Fee Column Style) -->
+                            <div class="overflow-x-auto border border-slate-800 rounded-lg">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-[#080f24] border-b border-slate-800 text-[11px] uppercase text-slate-300">
+                                            <th class="p-2.5">Select Month</th>
+                                            <th class="p-2.5">Status (Paid / Unpaid)</th>
+                                            <th class="p-2.5">Monthly Fee (₹)</th>
+                                            <th class="p-2.5 text-right">Payable Amount (₹)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="stu-fee-month-ledger-body" class="divide-y divide-slate-800 bg-[#070d1d]"></tbody>
+                                </table>
+                            </div>
+
+                            <!-- Selected Months Summary + Admin QR / UPI ID / UPI Number + UTR Submission -->
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center bg-[#070d1d] border border-slate-800 p-3 rounded-lg">
-                                <div class="flex justify-center">
+                                <div class="flex flex-col items-center justify-center gap-1.5">
                                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=upi://pay?pa=shikshajhs@ptyes%26pn=SHIKSHA%20COACHING%20INSTITUTE%26cu=INR" alt="Admin UPI QR" class="w-32 h-32 bg-white p-1 rounded border border-slate-600">
+                                    <span class="text-[10px] font-bold text-slate-400">Scan Official Admin QR</span>
                                 </div>
                                 <div class="md:col-span-2 space-y-2">
                                     <div class="flex items-center justify-between p-2 rounded bg-[#0b1329] border border-slate-700">
@@ -1331,22 +1367,28 @@
                                         <span><b>Official UPI Number:</b> <span id="stu-admin-upi-num" class="font-mono text-amber-300">918369819</span></span>
                                         <button type="button" onclick="copyUpiNumber()" class="sharp-btn px-2.5 py-1 bg-slate-800 text-white font-bold text-[11px]">Copy Number</button>
                                     </div>
-                                    <p class="text-[11px] text-amber-300 font-semibold"><i class="fa-solid fa-circle-info mr-1"></i> Payment ke baad amount aur UTR/Transaction ID submit karte hi Admin ke WhatsApp aur Fees Updates tab me notification chala jayega.</p>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded bg-emerald-950/50 border border-emerald-700/70">
+                                        <div>
+                                            <span class="text-[10px] uppercase font-bold text-emerald-300 block">Selected Months</span>
+                                            <b id="stu-selected-months-lbl" class="text-white text-xs">None selected</b>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-[10px] uppercase font-bold text-emerald-300 block">Total Selected Payable</span>
+                                            <b id="stu-selected-total-amt" class="text-base font-black text-emerald-400">₹0</b>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <form onsubmit="submitStudentUpiPaymentRequest(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                            <form onsubmit="submitStudentUpiPaymentRequest(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                                <input type="hidden" id="stu-upi-months">
                                 <div>
-                                    <label class="block font-bold mb-1">Month(s) *</label>
-                                    <input type="text" id="stu-upi-months" required placeholder="e.g. Apr 2026" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-bold">
+                                    <label class="block font-bold mb-1">Total Amount Paid (₹) *</label>
+                                    <input type="number" id="stu-upi-amount" required min="1" readonly placeholder="Select months above" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-emerald-300 p-2 font-black">
                                 </div>
                                 <div>
-                                    <label class="block font-bold mb-1">Paid Amount (₹) *</label>
-                                    <input type="number" id="stu-upi-amount" required min="1" placeholder="Amount" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-emerald-300 p-2 font-black">
-                                </div>
-                                <div>
-                                    <label class="block font-bold mb-1">UPI UTR / Ref No. *</label>
-                                    <input type="text" id="stu-upi-utr" required placeholder="12-digit UTR / Ref ID" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-mono">
+                                    <label class="block font-bold mb-1">UPI UTR / Transaction Ref No. *</label>
+                                    <input type="text" id="stu-upi-utr" required placeholder="Enter 12-digit UTR / Ref ID" class="sharp-btn w-full bg-[#070d1d] border border-slate-700 text-white p-2 font-mono">
                                 </div>
                                 <div>
                                     <button type="submit" class="sharp-btn w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black">
@@ -1966,6 +2008,30 @@
                         </div>
                     </section>
 
+                    <!-- FACULTY MY SALARY TAB (SHOWS MONTHLY SALARY + GREEN PAID / UNPAID STATUS) -->
+                    <section id="portal-tab-mysalary" class="hidden space-y-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-black uppercase text-white"><i class="fa-solid fa-wallet text-emerald-400 mr-1.5"></i> My Monthly Salary &amp; Payment Status</h3>
+                                <p class="text-xs text-slate-400">Jab Admin aapki kisi bhi month ki salary pay karega, to salary ke samne green <b class="text-emerald-400">Paid</b> likh kar aa jayega</p>
+                            </div>
+                        </div>
+                        <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 overflow-hidden">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-[#080f24] border-b border-slate-800 text-[11px] uppercase text-slate-300">
+                                        <th class="p-3">Month</th>
+                                        <th class="p-3">Calculated / Base Salary</th>
+                                        <th class="p-3">Paid Amount</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3">Payment Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="faculty-my-salary-tbody" class="divide-y divide-slate-800 bg-[#070d1d]"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
                     <!-- TAB 12: DEDICATED AI ONLINE TESTS TAB -->
                     <section id="portal-tab-aitests" class="hidden space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2190,7 +2256,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div><label class="block font-bold mb-1">Employee / ID Code (Optional)</label><input type="text" id="inp-teach-emp-code" placeholder="e.g. FAC-001" class="sharp-btn w-full border border-slate-500 px-2.5 py-2"></div>
                     <div><label class="block font-bold mb-1">ID Proof / Aadhaar / PAN (Optional)</label><input type="text" id="inp-teach-id-proof" class="sharp-btn w-full border border-slate-500 px-2.5 py-2"></div>
-                    <div><label class="block font-bold mb-1">Bank / UPI Ref (Optional)</label><input type="text" id="inp-teach-bank-ref" class="sharp-btn w-full border border-slate-500 px-2.5 py-2"></div>
+                    <div><label class="block font-bold mb-1">Bank Account / IFSC (Optional)</label><input type="text" id="inp-teach-bank-ref" placeholder="Account No / IFSC" class="sharp-btn w-full border border-slate-500 px-2.5 py-2"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-300">
+                    <div>
+                        <label class="block font-bold text-emerald-950 mb-1"><i class="fa-solid fa-qrcode mr-1"></i> Faculty UPI ID (For Salary Pay)</label>
+                        <input type="text" id="inp-teach-upi-id" placeholder="e.g. teachername@upi / @okaxis" class="sharp-btn w-full border border-emerald-500 bg-white px-2.5 py-2 font-mono font-bold text-slate-950">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-emerald-950 mb-1"><i class="fa-solid fa-mobile-screen-button mr-1"></i> Faculty UPI No. (For Salary Pay)</label>
+                        <input type="tel" id="inp-teach-upi-no" maxlength="10" placeholder="10-digit UPI Mobile Number" class="sharp-btn w-full border border-emerald-500 bg-white px-2.5 py-2 font-mono font-bold text-slate-950">
+                    </div>
                 </div>
 
                 <div class="p-3 rounded-lg bg-slate-100 border border-slate-400 space-y-2.5">
@@ -2351,7 +2427,6 @@
                     <button type="button" onclick="copyUpiNumber()" class="px-2 py-0.5 bg-white border border-emerald-400 rounded text-emerald-800"><i class="fa-regular fa-copy"></i></button>
                 </div>
             </div>
-        </div>
     </div>
     </div>
 
@@ -2473,7 +2548,7 @@
             "ARTS"
         ];
         const MONTHS_SHORT = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar"];
-        const DEFAULT_ADMIN = { phone: "8840762198", password: "1234" };
+        const DEFAULT_ADMIN = { phone: "8840762198", password: "EmmRitez@1990" };
 
         function safeJsonParse(key, fallback) {
             try {
@@ -9657,7 +9732,7 @@
   };
 
   function copyUpiNumber() {
-    const num = cleanPhone(STATE.adminUser?.phone || DEFAULT_ADMIN.phone) || "918369819";
+    const num = cleanPhone(STATE.adminUser?.phone || DEFAULT_ADMIN.phone) || "8840762198";
     navigator.clipboard?.writeText(num);
     alert("Admin UPI Number Copied: " + num);
   }
@@ -10091,7 +10166,855 @@
     } catch (_) {}
   };
 </script>
+
+<script>
+  const ADMIN_UPI_NUMBER = "918369819";
+
+  function copyUpiNumber() {
+    navigator.clipboard?.writeText(ADMIN_UPI_NUMBER);
+    alert("Admin UPI Number Copied: " + ADMIN_UPI_NUMBER);
+  }
+
+  // Render on-screen Month-Wise Paid / Unpaid Ledger for Student/Parent with multi-month checkboxes
+  function renderStudentFeeMonthLedger() {
+    const tbody = document.getElementById("stu-fee-month-ledger-body");
+    if (!tbody || STATE.currentRole !== "parent") return;
+
+    const stu = (STATE.students || []).find(
+      (x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase()
+    );
+    if (!stu) return;
+
+    const yr = new Date().getFullYear();
+    const monthlyRate = Number(stu.monthly_fee || stu.monthlyFee || stu.feePending || 500) || 500;
+
+    // Collect already verified PAID months from feePayments & verified feeUpdateNotifications
+    const paidMonthsSet = new Set();
+    (STATE.feePayments || [])
+      .filter((p) => String(p.studentId).toLowerCase() === String(getStuId(stu)).toLowerCase())
+      .forEach((p) =>
+        String(p.months || "")
+          .split(",")
+          .forEach((m) => {
+            if (m.trim()) paidMonthsSet.add(m.trim());
+          })
+      );
+
+    // Collect months currently awaiting Admin verification
+    const pendingVerifySet = new Set();
+    (STATE.feeUpdateNotifications || [])
+      .filter(
+        (u) =>
+          String(u.studentId).toLowerCase() === String(getStuId(stu)).toLowerCase() &&
+          u.status !== "Paid"
+      )
+      .forEach((u) =>
+        String(u.months || "")
+          .split(",")
+          .forEach((m) => {
+            if (m.trim()) pendingVerifySet.add(m.trim());
+          })
+      );
+
+    tbody.innerHTML = MONTHS_SHORT.map((m) => {
+      const mLbl = `${m} ${yr}`;
+      const isPaid = paidMonthsSet.has(mLbl);
+      const isAwaiting = !isPaid && pendingVerifySet.has(mLbl);
+      const badgeHtml = isPaid
+        ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-950 text-emerald-300 border border-emerald-700">Paid</span>`
+        : isAwaiting
+        ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-950 text-amber-300 border border-amber-700">Pending Approval</span>`
+        : `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-950 text-rose-300 border border-rose-700">Unpaid</span>`;
+
+      return `
+        <tr data-month="${esc(mLbl)}" data-rate="${isPaid ? 0 : monthlyRate}">
+          <td class="p-2.5 font-bold">
+            <label class="inline-flex items-center gap-2 ${isPaid ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}">
+              <input type="checkbox" class="stu-fee-m-chk w-4 h-4" ${isPaid ? "disabled" : ""} onchange="recalcStudentSelectedMonths()">
+              <span>${esc(mLbl)}</span>
+            </label>
+          </td>
+          <td class="p-2.5">${badgeHtml}</td>
+          <td class="p-2.5 font-bold">₹${monthlyRate}</td>
+          <td class="p-2.5 text-right font-black ${isPaid ? "text-emerald-400" : "text-rose-400"}">₹${isPaid ? 0 : monthlyRate}</td>
+        </tr>
+      `;
+    }).join("");
+
+    recalcStudentSelectedMonths();
+  }
+
+  function recalcStudentSelectedMonths() {
+    const chosen = [];
+    let totalAmt = 0;
+    document.querySelectorAll("#stu-fee-month-ledger-body tr").forEach((tr) => {
+      const chk = tr.querySelector(".stu-fee-m-chk");
+      if (chk && chk.checked) {
+        chosen.push(tr.getAttribute("data-month") || "");
+        totalAmt += Number(tr.getAttribute("data-rate") || 0);
+      }
+    });
+
+    const mHidden = document.getElementById("stu-upi-months");
+    const mLbl = document.getElementById("stu-selected-months-lbl");
+    const amtDisp = document.getElementById("stu-selected-total-amt");
+    const amtInp = document.getElementById("stu-upi-amount");
+
+    if (mHidden) mHidden.value = chosen.join(", ");
+    if (mLbl) mLbl.innerText = chosen.length ? chosen.join(", ") : "None selected";
+    if (amtDisp) amtDisp.innerText = `₹${totalAmt}`;
+    if (amtInp) amtInp.value = totalAmt > 0 ? totalAmt : "";
+  }
+
+  // Override submitStudentUpiPaymentRequest so it sends selected multiple months & exact amount to Admin WhatsApp + Fees Updates tab
+  submitStudentUpiPaymentRequest = async function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (STATE.currentRole !== "parent") {
+      return alert("Only Student / Parent can submit UPI fee payment notification here.");
+    }
+    const stu = (STATE.students || []).find(
+      (x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase()
+    );
+    if (!stu) return alert("Student profile not found.");
+
+    const months = (document.getElementById("stu-upi-months")?.value || "").trim();
+    const amount = Number(document.getElementById("stu-upi-amount")?.value || 0);
+    const utr = (document.getElementById("stu-upi-utr")?.value || "").trim();
+
+    if (!months || amount <= 0) {
+      return alert("Pehle upar table me kam se kam ek Unpaid month ka checkbox select karein.");
+    }
+    if (!utr) {
+      return alert("UPI UTR / Transaction Reference Number darj karein.");
+    }
+
+    const notifItem = {
+      id: "FEEUPD-" + Date.now(),
+      studentId: getStuId(stu),
+      studentName: getStuName(stu),
+      studentClass: getStuClass(stu),
+      months,
+      amount,
+      utr,
+      status: "Pending Verification",
+      date: getTodayKey(),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+
+    STATE.feeUpdateNotifications.unshift(notifItem);
+    safeSaveLocal("edu_erp_iam27nw_fee_updates", STATE.feeUpdateNotifications);
+
+    try {
+      ensureFirebaseRtdb();
+      if (rtdbInstance) {
+        rtdbInstance.ref(`${RTDB_ROOT}/fee_updates/${notifItem.id}`).set(notifItem).catch(() => {});
+      }
+    } catch (_) {}
+
+    await postToCloud({
+      action: "syncAll",
+      namespace: "edu_erp_iam27nw_v1",
+      feeUpdateNotifications: STATE.feeUpdateNotifications
+    });
+
+    const adminWaPhone = cleanPhone(STATE.adminUser?.phone || DEFAULT_ADMIN.phone) || "8840762198";
+    const waText = `*SHIKSHA APS — FEE PAYMENT UPDATE*\nStudent: *${notifItem.studentName}* (${notifItem.studentId})\nClass: *${notifItem.studentClass}*\nSelected Months: *${notifItem.months}*\nAmount Paid: *₹${notifItem.amount}*\nPaid To UPI No.: *${ADMIN_UPI_NUMBER}* (${COACHING_UPI_ID})\nUPI UTR/Ref: *${notifItem.utr}*\nDate: ${notifItem.date} ${notifItem.time}\n\n_Please verify and Mark As Paid in SHIKSHA APS Admin Portal._`;
+    window.open(`https://wa.me/91${adminWaPhone}?text=${encodeURIComponent(waText)}`, "_blank");
+
+    e.target.reset();
+    renderStudentFeeMonthLedger();
+    renderFeesUpdatesList();
+    alert("Payment notification Admin ke WhatsApp aur Fees Updates tab me bhej di gayi hai! Jab Admin 'Mark As Paid' karenge tab selected months Paid mark ho jayenge.");
+  };
+
+  // Enhance renderFees so Student ledger & Admin UPI Number `918369819` always stay synced
+  const _origRenderFeesV4 = renderFees;
+  renderFees = function() {
+    _origRenderFeesV4();
+    if (document.getElementById("stu-admin-upi-num")) {
+      document.getElementById("stu-admin-upi-num").innerText = ADMIN_UPI_NUMBER;
+    }
+    if (document.getElementById("modal-admin-upi-num")) {
+      document.getElementById("modal-admin-upi-num").innerText = ADMIN_UPI_NUMBER;
+    }
+    if (STATE.currentRole === "parent") {
+      renderStudentFeeMonthLedger();
+    }
+  };
+
+  // ================= COMPLETE FACULTY SALARY SLIP HANDLERS =================
+  function populateSalarySlipFacultyDropdown() {
+    const sel = document.getElementById("slip-fac-select");
+    const mInp = document.getElementById("slip-fac-month");
+    if (!sel) return;
+    const prevVal = sel.value;
+    sel.innerHTML =
+      `<option value="">-- Select Faculty --</option>` +
+      (STATE.registeredTeachers || [])
+        .map((t) => {
+          const fk = getFacKey(t);
+          return `<option value="${esc(fk)}">${esc(getFacName(t))} (${esc(t.subjects || "Faculty")})</option>`;
+        })
+        .join("");
+    if (prevVal) sel.value = prevVal;
+    if (mInp && !mInp.value) mInp.value = getMonthKey();
+  }
+
+  function onSalarySlipFacultySelect() {
+    const fk = document.getElementById("slip-fac-select")?.value || "";
+    const fac = (STATE.registeredTeachers || []).find((t) => getFacKey(t) === fk);
+    const paidInp = document.getElementById("slip-fac-paid-amt");
+    if (fac && paidInp) {
+      paidInp.value = Number(fac.salary || 0);
+    }
+    refreshSalarySlipPreview();
+  }
+
+  function refreshSalarySlipPreview() {
+    const box = document.getElementById("slip-fac-preview-box");
+    if (!box) return;
+    const fk = document.getElementById("slip-fac-select")?.value || "";
+    const fac = (STATE.registeredTeachers || []).find((t) => getFacKey(t) === fk);
+    if (!fac) {
+      box.innerHTML = "Select a faculty member to preview and download their PDF Salary Slip.";
+      return;
+    }
+    const monthStr = document.getElementById("slip-fac-month")?.value || getMonthKey();
+    const baseSal = Number(document.getElementById("slip-fac-paid-amt")?.value || fac.salary || 0);
+    const ded = Number(document.getElementById("slip-fac-deduction")?.value || 0);
+    const netPay = Math.max(0, baseSal - ded);
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <b class="text-white">${esc(getFacName(fac))}</b> (${esc(fac.empCode || "FAC")}) &bull; Subject: <b>${esc(fac.subjects || "-")}</b>
+          <div class="text-slate-400">Month: <b>${esc(monthStr)}</b> &bull; Gross: <b>₹${baseSal}</b> &bull; Deduction: <b class="text-rose-400">₹${ded}</b></div>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] uppercase text-emerald-400 block font-bold">Net Payable Salary</span>
+          <b class="text-base text-emerald-400">₹${netPay}</b>
+        </div>
+      </div>
+    `;
+  }
+
+  function downloadFacultySalarySlipPdf() {
+    const fk = document.getElementById("slip-fac-select")?.value || "";
+    const fac = (STATE.registeredTeachers || []).find((t) => getFacKey(t) === fk);
+    if (!fac) return alert("Pehle Faculty select karein.");
+
+    const monthStr = document.getElementById("slip-fac-month")?.value || getMonthKey();
+    const gross = Number(document.getElementById("slip-fac-paid-amt")?.value || fac.salary || 0);
+    const ded = Number(document.getElementById("slip-fac-deduction")?.value || 0);
+    const netPay = Math.max(0, gross - ded);
+    const mode = document.getElementById("slip-fac-mode")?.value || "Cash";
+    const remark = (document.getElementById("slip-fac-remark")?.value || "Monthly Salary Paid").trim();
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      return alert("PDF library loading... please try again in a second.");
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 210, 32, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(17);
+    doc.text("SHIKSHA COACHING INSTITUTE", 14, 15);
+    doc.setFontSize(10);
+    doc.text("Official Faculty Salary Slip | Panchwati, Jhansi (U.P.)", 14, 23);
+
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(11);
+    doc.text(`Faculty Name: ${getFacName(fac)}`, 14, 45);
+    doc.text(`Employee ID: ${fac.empCode || "FAC-001"}`, 14, 53);
+    doc.text(`Qualification: ${fac.qualifications || "-"}`, 14, 61);
+    doc.text(`Subjects: ${fac.subjects || "-"}`, 14, 69);
+    doc.text(`Salary Month: ${monthStr}`, 130, 45);
+    doc.text(`Payment Mode: ${mode}`, 130, 53);
+    doc.text(`Issue Date: ${getTodayKey()}`, 130, 61);
+
+    doc.line(14, 77, 196, 77);
+    doc.setFontSize(12);
+    doc.text(`Gross Salary: Rs. ${gross}`, 14, 88);
+    doc.text(`Deduction / Advance: Rs. ${ded}`, 14, 96);
+    doc.setFontSize(13);
+    doc.text(`Net Paid Salary: Rs. ${netPay}`, 14, 108);
+    doc.setFontSize(10);
+    doc.text(`Remarks: ${remark}`, 14, 120);
+    doc.text("Authorized Signatory (SHIKSHA Administration)", 14, 145);
+
+    doc.save(`Salary_Slip_${getFacName(fac).replace(/\s+/g, "_")}_${monthStr}.pdf`);
+  }
+
+  const _origRenderTeachersV4 = renderTeachers;
+  renderTeachers = function() {
+    _origRenderTeachersV4.apply(this, arguments);
+    populateSalarySlipFacultyDropdown();
+  };
+</script>
+
+<script>
+  // ================= FACULTY UPI ID & UPI NO. + GUARANTEED SALARY SLIP DROPDOWN SYNC =================
+  function syncAllFacultyDropdownsV5() {
+    const teachers = typeof getUniqueTeachers === "function" ? getUniqueTeachers() : (STATE.registeredTeachers || []);
+    const sel = document.getElementById("slip-fac-select");
+    const mInp = document.getElementById("slip-fac-month");
+    if (sel) {
+      const prevVal = sel.value;
+      sel.innerHTML =
+        `<option value="">-- Select Faculty (${teachers.length}) --</option>` +
+        teachers
+          .map((t, idx) => {
+            const fk = getFacKey(t) || `fac_${idx}`;
+            const subj = t.subjects || t.dept || "Faculty";
+            return `<option value="${esc(fk)}">${esc(getFacName(t))} (${esc(subj)})</option>`;
+          })
+          .join("");
+      if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
+        sel.value = prevVal;
+      }
+    }
+    if (mInp && !mInp.value) {
+      mInp.value = getMonthKey();
+    }
+  }
+
+  // Expose alias so any caller works
+  window.syncFacultySlipDropdown = syncAllFacultyDropdownsV5;
+  window.populateSalarySlipFacultyDropdown = syncAllFacultyDropdownsV5;
+
+  // Hook into openAddTeacherModal & openMasterTeacherForm for `inp-teach-upi-id` & `inp-teach-upi-no`
+  const _origOpenAddTeacherV5 = openAddTeacherModal;
+  openAddTeacherModal = function() {
+    _origOpenAddTeacherV5.apply(this, arguments);
+    if (document.getElementById("inp-teach-upi-id")) document.getElementById("inp-teach-upi-id").value = "";
+    if (document.getElementById("inp-teach-upi-no")) document.getElementById("inp-teach-upi-no").value = "";
+  };
+
+  const _origOpenMasterTeacherV5 = openMasterTeacherForm;
+  openMasterTeacherForm = function(phoneOrName, forceViewOnly = false) {
+    _origOpenMasterTeacherV5.apply(this, arguments);
+    const p = cleanPhone(phoneOrName);
+    const t = (typeof getUniqueTeachers === "function" ? getUniqueTeachers() : STATE.registeredTeachers || []).find(
+      (x) => (p && cleanPhone(x.phone) === p) || getFacName(x).toLowerCase() === String(phoneOrName || "").toLowerCase()
+    );
+    if (t) {
+      if (document.getElementById("inp-teach-upi-id")) document.getElementById("inp-teach-upi-id").value = t.upiId || t.upi_id || "";
+      if (document.getElementById("inp-teach-upi-no")) document.getElementById("inp-teach-upi-no").value = t.upiNo || t.upi_no || cleanPhone(t.phone) || "";
+      if (document.getElementById("inp-teach-bank-ref")) document.getElementById("inp-teach-bank-ref").value = t.bankRef || "";
+    }
+  };
+
+  // Wrap handleSaveTeacher so `upiId` and `upiNo` are persisted in STATE.registeredTeachers, localStorage & cloud sync
+  const _origHandleSaveTeacherV5 = handleSaveTeacher;
+  handleSaveTeacher = async function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const fName = (document.getElementById("inp-teach-name")?.value || "").trim();
+    const phone = cleanPhone(document.getElementById("inp-teach-phone")?.value || "");
+    const upiIdVal = (document.getElementById("inp-teach-upi-id")?.value || "").trim();
+    const upiNoVal = cleanPhone(document.getElementById("inp-teach-upi-no")?.value || "") || phone;
+
+    await _origHandleSaveTeacherV5.call(this, e);
+
+    const idx = (STATE.registeredTeachers || []).findIndex(
+      (x) => (phone && cleanPhone(x.phone) === phone) || (fName && getFacName(x).toLowerCase() === fName.toLowerCase())
+    );
+    if (idx >= 0) {
+      STATE.registeredTeachers[idx].upiId = upiIdVal;
+      STATE.registeredTeachers[idx].upi_id = upiIdVal;
+      STATE.registeredTeachers[idx].upiNo = upiNoVal;
+      STATE.registeredTeachers[idx].upi_no = upiNoVal;
+      safeSaveLocal("edu_erp_iam27nw_teachers", STATE.registeredTeachers);
+      await postToCloud({ action: "addTeacher", teacher: { ...STATE.registeredTeachers[idx], photo: "" } });
+    }
+    syncAllFacultyDropdownsV5();
+    const sel = document.getElementById("slip-fac-select");
+    if (sel && idx >= 0) {
+      sel.value = getFacKey(STATE.registeredTeachers[idx]);
+      onSalarySlipFacultySelect();
+    }
+  };
+
+  window.onSalarySlipFacultySelect = function() {
+    const fk = document.getElementById("slip-fac-select")?.value || "";
+    const teachers = typeof getUniqueTeachers === "function" ? getUniqueTeachers() : (STATE.registeredTeachers || []);
+    const fac = teachers.find((t, idx) => (getFacKey(t) || `fac_${idx}`) === fk);
+    const paidInp = document.getElementById("slip-fac-paid-amt");
+    const upiIdInp = document.getElementById("slip-fac-upi-id");
+    const upiNoInp = document.getElementById("slip-fac-upi-no");
+    if (fac) {
+      if (paidInp) paidInp.value = Number(fac.salary || 0);
+      if (upiIdInp) upiIdInp.value = fac.upiId || fac.upi_id || "";
+      if (upiNoInp) upiNoInp.value = fac.upiNo || fac.upi_no || cleanPhone(fac.phone) || "";
+    }
+    refreshSalarySlipPreview();
+  };
+
+  window.refreshSalarySlipPreview = function() {
+    const box = document.getElementById("slip-fac-preview-box");
+    if (!box) return;
+    const fk = document.getElementById("slip-fac-select")?.value || "";
+    const teachers = typeof getUniqueTeachers === "function" ? getUniqueTeachers() : (STATE.registeredTeachers || []);
+    const fac = teachers.find((t, idx) => (getFacKey(t) || `fac_${idx}`) === fk);
+    if (!fac) {
+      box.innerHTML = "Select a faculty member to preview and download their PDF Salary Slip.";
+      return;
+    }
+    const monthStr = document.getElementById("slip-fac-month")?.value || getMonthKey();
+    const baseSal = Number(document.getElementById("slip-fac-paid-amt")?.value || fac.salary || 0);
+    const ded = Number(document.getElementById("slip-fac-deduction")?.value || 0);
+    const netPay = Math.max(0, baseSal - ded);
+    const upiId = (document.getElementById("slip-fac-upi-id")?.value || fac.upiId || "").trim();
+    const upiNo = (document.getElementById("slip-fac-upi-no")?.value || fac.upiNo || cleanPhone(fac.phone) || "").trim();
+    const upiPayUri = upiId
+      ? `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(getFacName(fac))}&am=${netPay}&cu=INR&tn=${encodeURIComponent("Salary " + monthStr)}`
+      : "";
+
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="space-y-0.5">
+          <div><b class="text-white">${esc(getFacName(fac))}</b> (${esc(fac.empCode || "FAC")}) &bull; Subject: <b>${esc(fac.subjects || "-")}</b></div>
+          <div class="text-slate-300">Month: <b>${esc(monthStr)}</b> &bull; Gross: <b>₹${baseSal}</b> &bull; Deduction: <b class="text-rose-400">₹${ded}</b></div>
+          <div class="text-emerald-300 font-mono text-[11px]">UPI ID: <b>${esc(upiId || "Not Set")}</b> &bull; UPI No.: <b>${esc(upiNo || "Not Set")}</b></div>
+        </div>
+        <div class="flex items-center gap-3">
+          ${upiPayUri ? `<a href="${upiPayUri}" class="sharp-btn px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-black text-[11px]"><i class="fa-solid fa-paper-plane mr-1"></i>Pay Salary via UPI</a>` : ""}
+          <div class="text-right">
+            <span class="text-[10px] uppercase text-emerald-400 block font-bold">Net Payable Salary</span>
+            <b class="text-base text-emerald-400">₹${netPay}</b>
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  window.downloadFacultySalarySlipPdf = function() {
+    const fk = document.getElementById("slip-fac-select")?.value || "";
+    const teachers = typeof getUniqueTeachers === "function" ? getUniqueTeachers() : (STATE.registeredTeachers || []);
+    const fac = teachers.find((t, idx) => (getFacKey(t) || `fac_${idx}`) === fk);
+    if (!fac) return alert("Pehle Select Faculty dropdown me se Faculty select karein.");
+
+    const monthStr = document.getElementById("slip-fac-month")?.value || getMonthKey();
+    const gross = Number(document.getElementById("slip-fac-paid-amt")?.value || fac.salary || 0);
+    const ded = Number(document.getElementById("slip-fac-deduction")?.value || 0);
+    const netPay = Math.max(0, gross - ded);
+    const mode = document.getElementById("slip-fac-mode")?.value || "UPI";
+    const upiId = (document.getElementById("slip-fac-upi-id")?.value || fac.upiId || "-").trim();
+    const upiNo = (document.getElementById("slip-fac-upi-no")?.value || fac.upiNo || cleanPhone(fac.phone) || "-").trim();
+    const remark = (document.getElementById("slip-fac-remark")?.value || "Monthly Salary Paid").trim();
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      return alert("PDF library loading... please try again in a second.");
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, 210, 32, "F");
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(17);
+    doc.text("SHIKSHA COACHING INSTITUTE", 14, 15);
+    doc.setFontSize(10);
+    doc.text("Official Faculty Salary Slip | Panchwati, Jhansi (U.P.)", 14, 23);
+
+    doc.setTextColor(15, 23, 42);
+    doc.setFontSize(11);
+    doc.text(`Faculty Name: ${getFacName(fac)}`, 14, 45);
+    doc.text(`Employee ID: ${fac.empCode || "FAC-001"}`, 14, 53);
+    doc.text(`Qualification: ${fac.qualifications || "-"}`, 14, 61);
+    doc.text(`Subjects: ${fac.subjects || "-"}`, 14, 69);
+    doc.text(`UPI ID: ${upiId}`, 14, 77);
+    doc.text(`UPI No.: ${upiNo}`, 14, 85);
+
+    doc.text(`Salary Month: ${monthStr}`, 130, 45);
+    doc.text(`Payment Mode: ${mode}`, 130, 53);
+    doc.text(`Issue Date: ${getTodayKey()}`, 130, 61);
+
+    doc.line(14, 93, 196, 93);
+    doc.setFontSize(12);
+    doc.text(`Gross Salary: Rs. ${gross}`, 14, 104);
+    doc.text(`Deduction / Advance: Rs. ${ded}`, 14, 112);
+    doc.setFontSize(13);
+    doc.text(`Net Paid Salary: Rs. ${netPay}`, 14, 124);
+    doc.setFontSize(10);
+    doc.text(`Remarks: ${remark}`, 14, 136);
+    doc.text("Authorized Signatory (SHIKSHA Administration)", 14, 160);
+
+    doc.save(`Salary_Slip_${getFacName(fac).replace(/\s+/g, "_")}_${monthStr}.pdf`);
+  };
+
+  // Ensure Faculty tab and all views always refresh the dropdown
+  const _origSwitchPortalTabV5 = switchPortalTab;
+  switchPortalTab = function(tab) {
+    const res = _origSwitchPortalTabV5.apply(this, arguments);
+    if (tab === "faculty") {
+      syncAllFacultyDropdownsV5();
+    }
+    return res;
+  };
+
+  const _origRenderAllViewsV5 = renderAllViews;
+  renderAllViews = function() {
+    _origRenderAllViewsV5.apply(this, arguments);
+    syncAllFacultyDropdownsV5();
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(syncAllFacultyDropdownsV5, 150);
+  });
+</script>
+
+<script>
+  // ================= SALARY PAID -> GREEN "Paid" BADGE IN ADMIN & FACULTY PORTALS =================
+  STATE.salaryPayments = safeJsonParse("edu_erp_iam27nw_salary_payments", []);
+
+  function getFacultySalaryStatus(fac, ym) {
+    const fKey = getFacKey(fac);
+    const fName = getFacName(fac).toLowerCase();
+    const rec = (STATE.salaryPayments || []).find((p) => {
+      const mMatch = String(p.month || "") === String(ym || "");
+      const kMatch = (p.facultyKey && p.facultyKey === fKey) ||
+                     (p.facultyName && String(p.facultyName).toLowerCase() === fName);
+      return mMatch && kMatch && p.status === "Paid";
+    });
+    return rec || null;
+  }
+
+  function renderGreenPaidBadgeHtml(paidRec) {
+    if (!paidRec) {
+      return `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-950/80 text-amber-300 border border-amber-700/70 ml-1">Unpaid</span>`;
+    }
+    return `<span class="salary-paid-green px-2 py-0.5 rounded text-[10px] font-black bg-emerald-950 text-emerald-400 border border-emerald-500 ml-1">Paid</span>`;
+  }
+
+  // Wrap downloadFacultySalarySlipPdf so paying salary marks that faculty + month as Paid immediately & refreshes both Admin & Faculty views
+  const _origDownloadSalarySlipV6 = downloadFacultySalarySlipPdf;
+  downloadFacultySalarySlipPdf = function() {
+    const fk = document.getElementById("slip-fac-select")?.value || "";
+    const teachers = typeof getUniqueTeachers === "function" ? getUniqueTeachers() : (STATE.registeredTeachers || []);
+    const fac = teachers.find((t, idx) => (getFacKey(t) || `fac_${idx}`) === fk);
+    if (!fac) return _origDownloadSalarySlipV6.apply(this, arguments);
+
+    const monthStr = document.getElementById("slip-fac-month")?.value || getMonthKey();
+    const gross = Number(document.getElementById("slip-fac-paid-amt")?.value || fac.salary || 0);
+    const ded = Number(document.getElementById("slip-fac-deduction")?.value || 0);
+    const netPay = Math.max(0, gross - ded);
+    const mode = document.getElementById("slip-fac-mode")?.value || "UPI";
+    const upiId = (document.getElementById("slip-fac-upi-id")?.value || fac.upiId || "").trim();
+    const upiNo = (document.getElementById("slip-fac-upi-no")?.value || fac.upiNo || cleanPhone(fac.phone) || "").trim();
+    const remark = (document.getElementById("slip-fac-remark")?.value || "Monthly Salary Paid").trim();
+
+    const paidEntry = {
+      id: "SAL-" + Date.now(),
+      facultyKey: getFacKey(fac),
+      facultyName: getFacName(fac),
+      month: monthStr,
+      gross,
+      deduction: ded,
+      paidAmount: netPay,
+      mode,
+      upiId,
+      upiNo,
+      remark,
+      status: "Paid",
+      paidDate: getTodayKey()
+    };
+
+    STATE.salaryPayments = (STATE.salaryPayments || []).filter(
+      (x) => !(x.month === monthStr && (x.facultyKey === paidEntry.facultyKey || String(x.facultyName || "").toLowerCase() === paidEntry.facultyName.toLowerCase()))
+    );
+    STATE.salaryPayments.unshift(paidEntry);
+    safeSaveLocal("edu_erp_iam27nw_salary_payments", STATE.salaryPayments);
+
+    if (typeof postToCloud === "function") {
+      postToCloud({ action: "syncAll", namespace: "edu_erp_iam27nw_v1", salaryPayments: STATE.salaryPayments }).catch(() => {});
+    }
+
+    _origDownloadSalarySlipV6.apply(this, arguments);
+    renderTeachers();
+    renderFacultyMySalaryTab();
+    refreshSalarySlipPreview();
+  };
+
+  // Inject green "Paid" / "Unpaid" next to Salary in Admin's Faculty Cards
+  const _origRenderTeachersV6 = renderTeachers;
+  renderTeachers = function() {
+    _origRenderTeachersV6.apply(this, arguments);
+    const box = document.getElementById("teachers-list-container");
+    if (!box) return;
+    const dt = document.getElementById("fac-att-date")?.value || getTodayKey();
+    const ym = dt.slice(0, 7);
+    const list = typeof getUniqueTeachers === "function" ? getUniqueTeachers() : (STATE.registeredTeachers || []);
+
+    const cards = box.querySelectorAll(":scope > div");
+    list.forEach((t, idx) => {
+      const card = cards[idx];
+      if (!card) return;
+      const salSpan = Array.from(card.querySelectorAll("span")).find((sp) => sp.textContent && sp.textContent.includes("Salary ("));
+      if (!salSpan) return;
+      const paidRec = getFacultySalaryStatus(t, ym);
+      const badgeEl = document.createElement("span");
+      badgeEl.className = paidRec
+        ? "salary-paid-green salary-paid-green-text px-2 py-0.5 rounded text-[11px] font-black bg-emerald-950 text-emerald-400 border border-emerald-500 ml-1.5"
+        : "px-2 py-0.5 rounded text-[10px] font-black bg-amber-950/70 text-amber-300 border border-amber-700/60 ml-1.5";
+      badgeEl.innerText = paidRec ? "Paid" : "Unpaid";
+      salSpan.appendChild(badgeEl);
+    });
+  };
+
+  // Add "My Salary" tab to Faculty role menu so logged-in Faculty can also see monthly salary + green Paid status
+  const _origGetMenuV6 = getUploadedRoleMenuConfig;
+  getUploadedRoleMenuConfig = function(role) {
+    const items = _origGetMenuV6(role);
+    if (role === "teacher" && !items.some((x) => x.tab === "mysalary")) {
+      items.push({ tab: "mysalary", label: "My Salary", short: "Salary", icon: "fa-wallet" });
+    }
+    return items;
+  };
+
+  function getLoggedInFacultyProfileV6() {
+    const ph = cleanPhone(STATE.currentUserPhone || "");
+    const list = typeof getUniqueTeachers === "function" ? getUniqueTeachers() : (STATE.registeredTeachers || []);
+    return list.find((t) => cleanPhone(t.phone) === ph) || list[0] || null;
+  }
+
+  function renderFacultyMySalaryTab() {
+    const tbody = document.getElementById("faculty-my-salary-tbody");
+    if (!tbody) return;
+    const fac = getLoggedInFacultyProfileV6();
+    if (!fac) {
+      tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Faculty profile not found.</td></tr>`;
+      return;
+    }
+
+    const yr = new Date().getFullYear();
+    const monthKeys = Array.from({ length: 12 }, (_, i) => `${yr}-${String(i + 1).padStart(2, "0")}`);
+
+    tbody.innerHTML = monthKeys.map((ym) => {
+      const salInfo = typeof calculateFacultyMonthSalary === "function"
+        ? calculateFacultyMonthSalary(fac, ym)
+        : { payable: Number(fac.salary || 0) };
+      const paidRec = getFacultySalaryStatus(fac, ym);
+      const isPaid = !!paidRec;
+
+      return `
+        <tr>
+          <td class="p-3 font-bold text-white">${esc(ym)}</td>
+          <td class="p-3 font-bold text-slate-200">₹${Number(salInfo.payable || fac.salary || 0)}</td>
+          <td class="p-3 font-black ${isPaid ? "salary-paid-green-text text-emerald-400" : "text-slate-400"}">
+            ${isPaid ? `₹${Number(paidRec.paidAmount || 0)}` : "—"}
+          </td>
+          <td class="p-3">
+            ${isPaid
+              ? `<span class="salary-paid-green salary-paid-green-text px-2.5 py-0.5 rounded text-[11px] font-black bg-emerald-950 text-emerald-400 border border-emerald-500">Paid</span>`
+              : `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-950/70 text-rose-300 border border-rose-700/60">Unpaid</span>`}
+          </td>
+          <td class="p-3 text-[11px] text-slate-300">
+            ${isPaid ? `${esc(paidRec.mode || "UPI")} • Paid on ${esc(paidRec.paidDate || "")} (${esc(paidRec.remark || "")})` : "Pending from Admin"}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  const _origSwitchTabV6 = switchPortalTab;
+  switchPortalTab = function(tab) {
+    if (tab === "mysalary") {
+      const allowed = getRoleMenuItems(STATE.currentRole || "teacher").map((x) => x.tab);
+      if (!allowed.includes("mysalary")) return;
+      STATE.activePortalTab = "mysalary";
+      ["home", "students", "faculty", "attendance", "fees", "finance", "exams", "backup", "aitests", "chat", "homework", "timetable", "leaves", "notes", "daycalc", "mysalary"].forEach((t) => {
+        document.getElementById(`portal-tab-${t}`)?.classList.add("hidden");
+        const sb = document.getElementById(`side-tab-${t}`);
+        if (sb) sb.className = (t === "mysalary") ? "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 bg-indigo-600 text-white text-left" : "sharp-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 text-slate-300 hover:text-white hover:bg-[#0e1730] text-left";
+        const mb = document.getElementById(`m-tab-${t}`);
+        if (mb) mb.className = (t === "mysalary") ? "min-w-[60px] flex flex-col items-center justify-center text-indigo-400 font-black py-1" : "min-w-[60px] flex flex-col items-center justify-center text-slate-300 py-1";
+      });
+      document.getElementById("portal-tab-mysalary")?.classList.remove("hidden");
+      renderFacultyMySalaryTab();
+      return;
+    }
+    return _origSwitchTabV6.apply(this, arguments);
+  };
+</script>
+
+<style id="custom-inverted-theme-styles">
+  /* ================= LIGHT THEME (`body.light-portal`): ALL BACKGROUNDS DARK/BLACK + ALL TEXT BOLD BRIGHT WHITE ================= */
+  body.light-portal,
+  body.light-portal header,
+  body.light-portal header > div,
+  body.light-portal footer,
+  body.light-portal #mobile-bottom-nav,
+  body.light-portal aside,
+  body.light-portal #view-public,
+  body.light-portal #view-public section,
+  body.light-portal #view-gallery,
+  body.light-portal #view-public-faculty,
+  body.light-portal #view-qr-scan-sheet,
+  body.light-portal #view-portal,
+  body.light-portal #mobile-login-screen,
+  body.light-portal .portal-card,
+  body.light-portal .portal-card div,
+  body.light-portal .portal-card section,
+  body.light-portal .portal-card form,
+  body.light-portal .portal-card table,
+  body.light-portal .portal-card thead,
+  body.light-portal .portal-card tbody,
+  body.light-portal .portal-card tr,
+  body.light-portal .portal-card td,
+  body.light-portal .portal-card th,
+  body.light-portal .portal-card ul,
+  body.light-portal .portal-card li,
+  body.light-portal .sharp-panel,
+  body.light-portal .sharp-panel div,
+  body.light-portal #admin-fee-summary-banner,
+  body.light-portal [class*="bg-"] {
+    background-color: #050505 !important;
+    background-image: none !important;
+    border-color: #27272a !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 0 1px rgba(255, 255, 255, 0.25) !important;
+  }
+
+  body.light-portal input,
+  body.light-portal select,
+  body.light-portal textarea {
+    background-color: #0e0e12 !important;
+    border-color: #3f3f46 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+
+  body.light-portal h1,
+  body.light-portal h2,
+  body.light-portal h3,
+  body.light-portal h4,
+  body.light-portal h5,
+  body.light-portal h6,
+  body.light-portal p,
+  body.light-portal span,
+  body.light-portal b,
+  body.light-portal strong,
+  body.light-portal label,
+  body.light-portal a,
+  body.light-portal button,
+  body.light-portal td,
+  body.light-portal th,
+  body.light-portal li,
+  body.light-portal i {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+
+  body.light-portal button {
+    background-color: #141418 !important;
+    border-color: #3f3f46 !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+  }
+
+  /* ================= DARK THEME (`body:not(.light-portal)`): ALL BACKGROUNDS BRIGHT/WHITE + ALL TEXT BOLD BRIGHT BLACK ================= */
+  body:not(.light-portal),
+  body:not(.light-portal) header,
+  body:not(.light-portal) header > div,
+  body:not(.light-portal) footer,
+  body:not(.light-portal) #mobile-bottom-nav,
+  body:not(.light-portal) aside,
+  body:not(.light-portal) #view-public,
+  body:not(.light-portal) #view-public section,
+  body:not(.light-portal) #view-gallery,
+  body:not(.light-portal) #view-public-faculty,
+  body:not(.light-portal) #view-qr-scan-sheet,
+  body:not(.light-portal) #view-portal,
+  body:not(.light-portal) #mobile-login-screen,
+  body:not(.light-portal) .portal-card,
+  body:not(.light-portal) .portal-card div,
+  body:not(.light-portal) .portal-card section,
+  body:not(.light-portal) .portal-card form,
+  body:not(.light-portal) .portal-card table,
+  body:not(.light-portal) .portal-card thead,
+  body:not(.light-portal) .portal-card tbody,
+  body:not(.light-portal) .portal-card tr,
+  body:not(.light-portal) .portal-card td,
+  body:not(.light-portal) .portal-card th,
+  body:not(.light-portal) .portal-card ul,
+  body:not(.light-portal) .portal-card li,
+  body:not(.light-portal) .sharp-panel,
+  body:not(.light-portal) .sharp-panel div,
+  body:not(.light-portal) #admin-fee-summary-banner,
+  body:not(.light-portal) [class*="bg-"] {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    border-color: #cbd5e1 !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+  }
+
+  body:not(.light-portal) input,
+  body:not(.light-portal) select,
+  body:not(.light-portal) textarea {
+    background-color: #ffffff !important;
+    border-color: #94a3b8 !important;
+    color: #000000 !important;
+    font-weight: 700 !important;
+  }
+
+  body:not(.light-portal) h1,
+  body:not(.light-portal) h2,
+  body:not(.light-portal) h3,
+  body:not(.light-portal) h4,
+  body:not(.light-portal) h5,
+  body:not(.light-portal) h6,
+  body:not(.light-portal) p,
+  body:not(.light-portal) span,
+  body:not(.light-portal) b,
+  body:not(.light-portal) strong,
+  body:not(.light-portal) label,
+  body:not(.light-portal) a,
+  body:not(.light-portal) button,
+  body:not(.light-portal) td,
+  body:not(.light-portal) th,
+  body:not(.light-portal) li,
+  body:not(.light-portal) i {
+    color: #000000 !important;
+    font-weight: 700 !important;
+  }
+
+  body:not(.light-portal) button {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+  }
+</style>
+<script>
+  // Keep theme state synced on initial load & toggle
+  applyPortalThemeState = function(light) {
+    document.body.classList.toggle("light-portal", !!light);
+    try { localStorage.setItem("edu_erp_iam27nw_theme", light ? "light" : "dark"); } catch (_) {}
+    const ico = document.getElementById("portal-theme-icon");
+    const btn = document.getElementById("portal-user-badge");
+    if (ico) {
+      ico.className = light
+        ? "fa-solid fa-sun text-xs"
+        : "fa-solid fa-moon text-xs";
+    }
+    if (btn) {
+      btn.title = light
+        ? "Light Theme (Black BG + Bold White Text) — Click for Dark Theme"
+        : "Dark Theme (White BG + Bold Black Text) — Click for Light Theme";
+    }
+  };
+</script>
 </body>
+</html>
+
+</html>
+
+</html>
+
+</html>
+
 </html>
 
 </html>
