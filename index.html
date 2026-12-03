@@ -1175,7 +1175,7 @@
                             </div>
                         </div>
 
-                        <div id="att-class-chips" class="flex gap-1.5 overflow-x-auto pb-1 hide-scrollbar text-xs"></div>
+                        <div id="att-class-chips" class="flex flex-wrap gap-1.5 pb-1 text-xs"></div>
 
                         <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 overflow-hidden">
                             <table class="w-full border-collapse text-left">
@@ -11133,72 +11133,92 @@
   });
 </script>
 
-<style id="v11-crisp-inputs-black-borders-colorful-icons">
-  /* 1. ALL INPUTS, SELECTS & TEXTAREAS: BRIGHT WHITE BG + BLACK BORDER + BOLD JET-BLACK TEXT */
-  input,
-  select,
-  textarea,
-  #portal-tab-daycalc input,
-  #portal-tab-daycalc select,
-  #portal-tab-daycalc textarea,
-  .portal-card input,
-  .portal-card select,
-  .portal-card textarea {
-    background-color: #ffffff !important;
-    background-image: none !important;
-    color: #000000 !important;
-    border: 1.5px solid #000000 !important;
-    font-weight: 800 !important;
-  }
-
-  /* 2. BLACK BORDERS ON CARDS, PANELS, BUTTONS, TILES & BADGES */
-  .sharp-panel,
-  .portal-card,
-  .sharp-btn,
+<style id="v12-pure-white-jetblack-borders-invert-active">
+  /* 1. FULL WHITE BACKGROUND EVERYWHERE (INCLUDING EVERY CARD, SOCIAL BUTTON, KPI, QR PAGE, BADGE & ICON BOX) */
+  html,
+  body,
   header,
+  header > div,
   footer,
+  #mobile-bottom-nav,
   aside,
+  #view-public,
+  #view-public section,
+  #view-gallery,
+  #view-public-faculty,
+  #view-qr-scan-sheet,
+  #view-qr-scan-sheet > div,
+  #view-portal,
+  #mobile-login-screen,
+  .portal-card,
+  .sharp-panel,
+  .sharp-btn,
   #role-quick-menu-grid button,
+  .portal-card a[href*="youtube.com"],
+  .portal-card a[href*="facebook.com"],
+  .portal-card a[href*="whatsapp.com"],
   .portal-card [class*="bg-[#070d1d]"],
   .portal-card [class*="bg-[#0b1329]"],
   .portal-card [class*="bg-[#080f24]"],
-  .portal-card [class*="bg-[#0e1730]"] {
-    border-color: #000000 !important;
-  }
-  .sharp-panel,
-  .portal-card,
-  .sharp-btn,
-  #role-quick-menu-grid button {
-    border-width: 1.5px !important;
-    border-style: solid !important;
-    border-color: #000000 !important;
+  .portal-card [class*="bg-[#0e1730]"],
+  .portal-card [class*="bg-blue-950"],
+  .portal-card [class*="bg-emerald-950"],
+  .portal-card [class*="bg-rose-950"],
+  .portal-card [class*="bg-indigo-950"],
+  .portal-card [class*="bg-amber-950"],
+  .portal-card [class*="bg-sky-950"],
+  .portal-card [class*="bg-slate-900"],
+  .portal-card [class*="bg-slate-800"],
+  span[class*="bg-slate-800"],
+  span[class*="bg-slate-900"],
+  span[class*="bg-indigo-950"],
+  span[class*="bg-emerald-950"],
+  span[class*="bg-rose-950"],
+  table, thead, tbody, tr, td, th,
+  input, select, textarea, button {
+    background-color: #ffffff !important;
+    background-image: none !important;
   }
 
-  /* 3. ALL TEXT HIGH-BOLD JET BLACK (#000000) */
+  /* 2. FULL TEXT IN BOLD JET-BLACK (#000000) EVERYWHERE */
   body,
   body h1, body h2, body h3, body h4, body h5, body h6,
   body p, body span, body b, body strong, body label,
   body a, body button, body td, body th, body li,
-  body option {
+  body option, body input, body select, body textarea {
     color: #000000 !important;
     font-weight: 800 !important;
     text-shadow: none !important;
   }
-  body button,
-  body th,
   body h1, body h2, body h3, body h4,
-  #role-quick-menu-grid button span {
+  body button, body th, body b, body strong {
     font-weight: 900 !important;
   }
 
-  /* 4. COLORFUL, CRISP ICONS ACROSS THE ENTIRE APP */
+  /* 3. CLEAN BLACK BORDER ON EVERY BOX, CARD, PANEL, TAB & BUTTON */
+  .sharp-panel,
+  .portal-card,
+  .sharp-btn,
+  #role-quick-menu-grid button,
+  aside > div > div:first-child,
+  #desktop-sidebar-nav button,
+  #att-class-chips button,
+  button,
+  a.sharp-btn,
+  input,
+  select,
+  textarea {
+    border: 1.5px solid #000000 !important;
+  }
+
+  /* 4. KEEP COLORFUL CRISP ICONS */
   i.fa-solid, i.fa-regular, i.fa-brands {
     font-weight: 900 !important;
     opacity: 1 !important;
-    filter: drop-shadow(0 0.5px 0 rgba(0, 0, 0, 0.25)) !important;
+    filter: none !important;
   }
   .fa-house, .fa-bullhorn, .fa-bell, .fa-key, .fa-bolt { color: #d97706 !important; }
-  .fa-users, .fa-user-graduate, .fa-chalkboard-user, .fa-circle-info, .fa-language { color: #2563eb !important; }
+  .fa-users, .fa-user-graduate, .fa-chalkboard-user, .fa-circle-info, .fa-language { color: #1d4ed8 !important; }
   .fa-user-check, .fa-circle-check, .fa-check, .fa-check-double, .fa-check-circle, .fa-indian-rupee-sign, .fa-wallet, .fa-qrcode { color: #16a34a !important; }
   .fa-chart-pie, .fa-chart-column, .fa-chart-line, .fa-calculator, .fa-file-pdf, .fa-receipt { color: #7c3aed !important; }
   .fa-book, .fa-book-open, .fa-file-pen, .fa-id-card, .fa-calendar-days, .fa-calendar-xmark, .fa-clock { color: #0d9488 !important; }
@@ -11208,9 +11228,37 @@
   .fa-youtube { color: #dc2626 !important; }
   .fa-facebook { color: #1d4ed8 !important; }
   .fa-whatsapp { color: #16a34a !important; }
+
+  /* 5. INVERT COLOR (BLACK BG + BOLD WHITE TEXT) WHEN BUTTON / TAB IS ACTIVE OR CLICKED */
+  #desktop-sidebar-nav button.bg-indigo-600,
+  #desktop-sidebar-nav button.active,
+  #student-status-filter-bar button.bg-indigo-600,
+  #att-class-chips button.bg-indigo-600,
+  #att-class-chips button.active,
+  button.is-active-tab,
+  button:active,
+  a.sharp-btn:active {
+    background-color: #000000 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 2px solid #000000 !important;
+  }
+  #desktop-sidebar-nav button.bg-indigo-600 *,
+  #desktop-sidebar-nav button.active *,
+  #student-status-filter-bar button.bg-indigo-600 *,
+  #att-class-chips button.bg-indigo-600 *,
+  #att-class-chips button.active *,
+  button.is-active-tab *,
+  button:active *,
+  a.sharp-btn:active * {
+    color: #ffffff !important;
+    font-weight: 900 !important;
+  }
 </style>
+
 <script>
-  function enforceV11CrispControlsAndIcons() {
+  function syncActiveInvertTabsV12() {
+    // Enforce white backgrounds + black borders on containers/inputs/buttons while preserving colorful icons
     document.querySelectorAll("input, select, textarea").forEach((el) => {
       el.style.setProperty("background-color", "#ffffff", "important");
       el.style.setProperty("background-image", "none", "important");
@@ -11218,26 +11266,71 @@
       el.style.setProperty("border", "1.5px solid #000000", "important");
       el.style.setProperty("font-weight", "800", "important");
     });
-    document.querySelectorAll(".sharp-panel, .portal-card, .sharp-btn, #role-quick-menu-grid button").forEach((el) => {
+
+    // Clear any leftover dark inline styles on cards/badges/panels
+    document.querySelectorAll(".portal-card, .sharp-panel, #role-quick-menu-grid button, #view-qr-scan-sheet, #view-qr-scan-sheet > div").forEach((el) => {
+      el.style.setProperty("background-color", "#ffffff", "important");
+      el.style.setProperty("background-image", "none", "important");
       el.style.setProperty("border", "1.5px solid #000000", "important");
+    });
+
+    // Apply inverted colors (#000000 bg + #ffffff bold text) to active sidebar tabs, status filter buttons, and class tabs
+    const activeSelectors = [
+      "#desktop-sidebar-nav button.bg-indigo-600",
+      "#student-status-filter-bar button.bg-indigo-600",
+      "#att-class-chips button.bg-indigo-600"
+    ];
+    document.querySelectorAll("#desktop-sidebar-nav button, #student-status-filter-bar button, #att-class-chips button").forEach((b) => {
+      const isAct = b.classList.contains("bg-indigo-600") || b.classList.contains("active");
+      if (isAct) {
+        b.classList.add("is-active-tab");
+        b.style.setProperty("background-color", "#000000", "important");
+        b.style.setProperty("background-image", "none", "important");
+        b.style.setProperty("color", "#ffffff", "important");
+        b.style.setProperty("border", "2px solid #000000", "important");
+        b.querySelectorAll("span, i").forEach((ch) => {
+          ch.style.setProperty("color", "#ffffff", "important");
+          ch.style.setProperty("font-weight", "900", "important");
+        });
+      } else {
+        b.classList.remove("is-active-tab");
+        b.style.setProperty("background-color", "#ffffff", "important");
+        b.style.setProperty("background-image", "none", "important");
+        b.style.setProperty("color", "#000000", "important");
+        b.style.setProperty("border", "1.5px solid #000000", "important");
+        b.querySelectorAll("span").forEach((sp) => {
+          sp.style.setProperty("color", "#000000", "important");
+          sp.style.setProperty("font-weight", "900", "important");
+        });
+      }
     });
   }
 
-  const _origRenderAllViewsV11 = typeof renderAllViews === "function" ? renderAllViews : null;
-  if (_origRenderAllViewsV11) {
+  const _origRenderAllViewsV12 = typeof renderAllViews === "function" ? renderAllViews : null;
+  if (_origRenderAllViewsV12) {
     renderAllViews = function() {
-      const r = _origRenderAllViewsV11.apply(this, arguments);
-      enforceV11CrispControlsAndIcons();
+      const r = _origRenderAllViewsV12.apply(this, arguments);
+      syncActiveInvertTabsV12();
       return r;
     };
   }
+  const _origSwitchPortalTabV12 = typeof switchPortalTab === "function" ? switchPortalTab : null;
+  if (_origSwitchPortalTabV12) {
+    switchPortalTab = function() {
+      const r = _origSwitchPortalTabV12.apply(this, arguments);
+      setTimeout(syncActiveInvertTabsV12, 30);
+      return r;
+    };
+  }
+
+  document.addEventListener("click", () => {
+    setTimeout(syncActiveInvertTabsV12, 20);
+  });
   window.addEventListener("DOMContentLoaded", () => {
-    enforceV11CrispControlsAndIcons();
-    setTimeout(enforceV11CrispControlsAndIcons, 150);
-    setTimeout(enforceV11CrispControlsAndIcons, 600);
+    syncActiveInvertTabsV12();
+    setTimeout(syncActiveInvertTabsV12, 150);
+    setTimeout(syncActiveInvertTabsV12, 600);
   });
 </script>
 </body>
 </html>
-
-
