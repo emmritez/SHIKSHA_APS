@@ -649,6 +649,9 @@
 
                 <!-- Right compact Dual Language Switcher + Call / Chat button -->
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-theme-dl-toggle" onclick="toggleStartDarkLightMode()" title="Switch Dark / Light Mode" class="sharp-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 font-bold text-[11px] flex items-center gap-1 shrink-0">
+                        <i id="theme-dl-icon" class="fa-solid fa-sun text-[11px] text-amber-300"></i> <span id="theme-dl-lbl">Light</span>
+                    </button>
                     <button type="button" id="btn-dual-lang-toggle" onclick="toggleDualLanguageMode()" title="Switch Dual Language (English / हिन्दी)" class="sharp-btn px-2.5 py-1 bg-amber-300 hover:bg-amber-400 text-black border border-amber-600 font-black text-[11px] flex items-center gap-1 shrink-0">
                         <i class="fa-solid fa-language text-[12px]"></i> <span id="dual-lang-lbl">EN / हिं</span>
                     </button>
@@ -10860,206 +10863,6 @@
 
 
 
-<style id="single-multicolor-hd-jetblack-styles">
-  /* ================= SINGLE UNIFIED MODE: BRIGHT ULTRA-HD MULTICOLOR + HIGH BOLD JET BLACK FONTS ================= */
-  body,
-  #view-public,
-  #view-public section,
-  #view-gallery,
-  #view-public-faculty,
-  #view-qr-scan-sheet,
-  #view-portal,
-  #mobile-login-screen {
-    background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 48%, #f5f3ff 100%) !important;
-    background-image: none !important;
-    color: #000000 !important;
-  }
-
-  body header {
-    background: linear-gradient(90deg, #bae6fd 0%, #fef08a 50%, #ddd6fe 100%) !important;
-    border-bottom: 2px solid #1e293b !important;
-    color: #000000 !important;
-  }
-  body header > div:last-child {
-    background: rgba(255, 255, 255, 0.88) !important;
-    border-bottom: 1px solid #94a3b8 !important;
-  }
-
-  body footer,
-  body #mobile-bottom-nav {
-    background: linear-gradient(90deg, #e0f2fe 0%, #fef9c3 50%, #ede9fe 100%) !important;
-    border-top: 2px solid #1e293b !important;
-    color: #000000 !important;
-  }
-
-  body aside {
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
-    border-right: 2px solid #cbd5e1 !important;
-    color: #000000 !important;
-  }
-
-  body .portal-card {
-    background: #ffffff !important;
-    border: 2px solid #cbd5e1 !important;
-    color: #000000 !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
-  }
-
-  /* Multicolor accents on cards & panels */
-  body .portal-card [class*="bg-[#070d1d]"],
-  body .portal-card [class*="bg-[#0b1329]"],
-  body .portal-card [class*="bg-[#080f24]"],
-  body .portal-card [class*="bg-[#0e1730]"] {
-    background-color: #f8fafc !important;
-    background-image: none !important;
-    border-color: #94a3b8 !important;
-    color: #000000 !important;
-  }
-
-  body #kpi-total-students-card {
-    background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%) !important;
-    border-color: #0284c7 !important;
-  }
-  body #kpi-total-students-card + div,
-  body .portal-card [class*="bg-emerald-950"] {
-    background: linear-gradient(135deg, #dcfce7 0%, #ffffff 100%) !important;
-    border-color: #16a34a !important;
-  }
-  body #kpi-due-fees-card,
-  body .portal-card [class*="bg-rose-950"] {
-    background: linear-gradient(135deg, #ffe4e6 0%, #ffffff 100%) !important;
-    border-color: #e11d48 !important;
-  }
-
-  /* High-bold jet black color for every font across the entire app */
-  body,
-  body h1, body h2, body h3, body h4, body h5, body h6,
-  body p, body span, body b, body strong, body label,
-  body a, body button, body td, body th, body li, body i,
-  body input, body select, body textarea {
-    color: #000000 !important;
-    font-weight: 800 !important;
-    text-shadow: none !important;
-  }
-
-  body input,
-  body select,
-  body textarea {
-    background-color: #ffffff !important;
-    border: 1.5px solid #475569 !important;
-    color: #000000 !important;
-  }
-
-  body button {
-    background-color: #f1f5f9 !important;
-    border: 1.5px solid #475569 !important;
-    color: #000000 !important;
-    font-weight: 900 !important;
-  }
-
-  body #btn-dual-lang-toggle {
-    background: linear-gradient(90deg, #fde047 0%, #86efac 50%, #93c5fd 100%) !important;
-    border: 2px solid #000000 !important;
-    color: #000000 !important;
-    font-weight: 900 !important;
-  }
-</style>
-
-<script>
-  // ================= SINGLE MODE ENFORCER + DUAL LANGUAGE (ENGLISH / हिन्दी) SWITCHER =================
-  STATE.dualLang = safeJsonParse("edu_erp_iam27nw_dual_lang", "en"); // "en" or "hi"
-
-  const DUAL_LANG_MAP = {
-    "Synced": "सिंक हो गया",
-    "Pay QR": "यूपीआई QR",
-    "Fingerprint": "फिंगरप्रिंट",
-    "Power Assign": "पावर असाइन",
-    "Password": "पासवर्ड",
-    "Logout": "लॉगआउट",
-    "Login": "लॉगिन",
-    "SHIKSHA OFFICIAL SOCIAL CHANNELS": "शिक्षा आधिकारिक सोशल चैनल",
-    "PDF Report": "पीडीएफ रिपोर्ट",
-    "IMPORTANT NOTICES": "महत्वपूर्ण सूचनाएं",
-    "Post Notice": "सूचना डालें",
-    "CONTROL PANEL & MODULES": "कंट्रोल पैनल और मॉड्यूल",
-    "Active Students": "सक्रिय विद्यार्थी",
-    "Present Today": "आज उपस्थित",
-    "Total Due Fees": "कुल बकाया फीस",
-    "Home & Notices": "होम और सूचनाएं",
-    "Student Directory": "विद्यार्थी सूची",
-    "Attendance & Report": "उपस्थिति और रिपोर्ट",
-    "Faculty & Salary": "शिक्षक और वेतन",
-    "Fees & Analytics": "फीस और विश्लेषण",
-    "Fees Updates": "फीस अपडेट्स",
-    "Income & Expense": "आय और व्यय",
-    "Homework Diary": "गृहकार्य डायरी",
-    "Timetable & PTM": "समय सारणी और PTM",
-    "Leaves": "अवकाश आवेदन",
-    "Study Notes": "अध्ययन नोट्स",
-    "AI Online Tests": "AI ऑनलाइन टेस्ट",
-    "Exams & Results": "परीक्षा और परिणाम",
-    "Backup & Sync": "बैकअप और सिंक",
-    "Day Calculator": "दिन वेतन/फीस कैलकुलेटर",
-    "My Salary": "मेरा वेतन"
-  };
-
-  function applySingleBrightMulticolorMode() {
-    document.body.classList.remove("light-portal");
-  }
-
-  // Override toggleTheme / togglePortalTheme so there is only one single bright HD mode
-  window.togglePortalTheme = function() {
-    applySingleBrightMulticolorMode();
-  };
-  window.applyPortalThemeState = function() {
-    applySingleBrightMulticolorMode();
-  };
-
-  function applyDualLanguageToDom() {
-    const isHi = STATE.dualLang === "hi";
-    const lbl = document.getElementById("dual-lang-lbl");
-    if (lbl) lbl.textContent = isHi ? "हिन्दी / EN" : "EN / हिं";
-
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-      const parentTag = node.parentElement?.tagName;
-      if (!parentTag || ["SCRIPT", "STYLE", "INPUT", "TEXTAREA", "SELECT", "OPTION"].includes(parentTag)) continue;
-      const raw = node.nodeValue;
-      if (!raw || !raw.trim()) continue;
-      const trimmed = raw.trim();
-
-      if (isHi) {
-        if (!node.__origEnText) node.__origEnText = raw;
-        if (DUAL_LANG_MAP[trimmed]) {
-          node.nodeValue = raw.replace(trimmed, DUAL_LANG_MAP[trimmed]);
-        }
-      } else if (node.__origEnText) {
-        node.nodeValue = node.__origEnText;
-      }
-    }
-  }
-
-  window.toggleDualLanguageMode = function() {
-    STATE.dualLang = STATE.dualLang === "hi" ? "en" : "hi";
-    safeSaveLocal("edu_erp_iam27nw_dual_lang", STATE.dualLang);
-    applyDualLanguageToDom();
-  };
-
-  const _origRenderAllViewsV9 = renderAllViews;
-  renderAllViews = function() {
-    applySingleBrightMulticolorMode();
-    _origRenderAllViewsV9.apply(this, arguments);
-    applyDualLanguageToDom();
-  };
-
-  window.addEventListener("DOMContentLoaded", () => {
-    applySingleBrightMulticolorMode();
-    setTimeout(applyDualLanguageToDom, 200);
-  });
-</script>
-</body>
-
 <style id="pro-quick-menu-tiles-style">
   #role-quick-menu-grid button,
   .portal-card #role-quick-menu-grid button {
@@ -11133,3 +10936,342 @@
   });
 </script>
 
+
+<style id="shiksha-world-class-theme">
+/* SHIKSHA APS — unified premium design system */
+:root {
+  color-scheme: dark;
+  --app-bg: #0b1220;
+  --app-bg-soft: #101a2c;
+  --surface: #111c2f;
+  --surface-raised: #17243a;
+  --surface-muted: #1b2a42;
+  --surface-glass: rgba(17, 28, 47, .92);
+  --text: #e8eef8;
+  --text-strong: #f8fafc;
+  --text-muted: #a6b4c8;
+  --text-subtle: #7f91aa;
+  --border: #2a3a52;
+  --border-strong: #3a4d68;
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --primary-soft: rgba(99, 102, 241, .16);
+  --accent: #38bdf8;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --shadow-card: 0 12px 32px rgba(2, 8, 23, .22);
+  --shadow-float: 0 20px 55px rgba(2, 8, 23, .32);
+  --focus: 0 0 0 3px rgba(99, 102, 241, .28);
+  --radius-card: 18px;
+  --radius-control: 11px;
+}
+body.light-portal {
+  color-scheme: light;
+  --app-bg: #f3f6fb;
+  --app-bg-soft: #edf2f8;
+  --surface: #ffffff;
+  --surface-raised: #f8faff;
+  --surface-muted: #eef3fa;
+  --surface-glass: rgba(255,255,255,.94);
+  --text: #334155;
+  --text-strong: #0f172a;
+  --text-muted: #64748b;
+  --text-subtle: #8492a6;
+  --border: #dce4ef;
+  --border-strong: #c5d1e0;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: rgba(79, 70, 229, .09);
+  --accent: #0284c7;
+  --success: #059669;
+  --warning: #b45309;
+  --danger: #e11d48;
+  --shadow-card: 0 8px 26px rgba(15, 23, 42, .055);
+  --shadow-float: 0 18px 48px rgba(15, 23, 42, .14);
+  --focus: 0 0 0 3px rgba(79, 70, 229, .18);
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--app-bg) !important;
+  color: var(--text) !important;
+  font-weight: 450 !important;
+  letter-spacing: -.012em;
+  transition: background-color .22s ease, color .22s ease;
+}
+body, body * { text-shadow: none !important; }
+::selection { background: rgba(99,102,241,.25); color: inherit; }
+:focus-visible { outline: none !important; box-shadow: var(--focus) !important; }
+
+/* Main chrome */
+body header {
+  background: var(--surface-glass) !important;
+  color: var(--text-strong) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: 0 8px 30px rgba(2,8,23,.12) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+body header > div:first-child { border-bottom-color: var(--border) !important; }
+body header > div:last-child {
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+body header span, body header i { color: inherit; }
+body header .text-indigo-300 { color: #a5b4fc !important; }
+body.light-portal header .text-indigo-300 { color: #4338ca !important; }
+body footer, body #mobile-bottom-nav {
+  background: var(--surface-glass) !important;
+  color: var(--text-muted) !important;
+  border-color: var(--border) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+body aside {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+body aside > div > div:first-child {
+  background: var(--surface-raised) !important;
+  border-color: var(--border) !important;
+}
+body aside #portal-role-pill-side { color: var(--primary-hover) !important; }
+
+/* App canvas and cards */
+#view-public, #view-gallery, #view-public-faculty, #view-qr-scan-sheet,
+#view-portal, #mobile-login-screen {
+  background: var(--app-bg) !important;
+  color: var(--text) !important;
+}
+#view-public section { background-color: transparent; }
+#view-portal > div.max-w-7xl {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--shadow-float) !important;
+}
+.portal-card, .sharp-panel {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card);
+}
+.portal-card h1, .portal-card h2, .portal-card h3, .portal-card h4,
+.portal-card b, .portal-card strong, .portal-card p, .portal-card span,
+.portal-card label, .portal-card td, .portal-card th, .portal-card li {
+  color: inherit;
+}
+.portal-card .text-white, .text-white { color: var(--text-strong) !important; }
+.portal-card .text-slate-100, .text-slate-100 { color: var(--text-strong) !important; }
+.portal-card .text-slate-200, .text-slate-200 { color: var(--text) !important; }
+.portal-card .text-slate-300, .text-slate-300 { color: var(--text-muted) !important; }
+.portal-card .text-slate-400, .text-slate-400 { color: var(--text-subtle) !important; }
+body.light-portal .text-indigo-200, body.light-portal .text-indigo-300 { color: #4338ca !important; }
+body.light-portal .text-sky-200, body.light-portal .text-sky-300 { color: #0369a1 !important; }
+body.light-portal .text-emerald-200, body.light-portal .text-emerald-300 { color: #047857 !important; }
+body.light-portal .text-amber-200, body.light-portal .text-amber-300 { color: #92400e !important; }
+body.light-portal .text-rose-200, body.light-portal .text-rose-300 { color: #be123c !important; }
+
+/* Inner panels: soften the legacy hard-coded navy blocks without flattening accents */
+.portal-card [class*="bg-[#070d1d]"],
+.portal-card [class*="bg-[#0b1329]"],
+.portal-card [class*="bg-[#080f24]"],
+.portal-card [class*="bg-[#0e1730]"],
+.portal-card [class*="bg-slate-900"],
+.portal-card [class*="bg-slate-800"] {
+  background-color: var(--surface-raised) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+body.light-portal .portal-card [class*="bg-[#070d1d]"],
+body.light-portal .portal-card [class*="bg-[#0b1329]"],
+body.light-portal .portal-card [class*="bg-[#080f24]"],
+body.light-portal .portal-card [class*="bg-[#0e1730]"],
+body.light-portal .portal-card [class*="bg-slate-900"],
+body.light-portal .portal-card [class*="bg-slate-800"] {
+  background-color: var(--surface-raised) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+body.light-portal .portal-card h1, body.light-portal .portal-card h2,
+body.light-portal .portal-card h3, body.light-portal .portal-card h4,
+body.light-portal .portal-card p, body.light-portal .portal-card span,
+body.light-portal .portal-card label, body.light-portal .portal-card td,
+body.light-portal .portal-card th, body.light-portal .portal-card li,
+body.light-portal .portal-card b, body.light-portal .portal-card strong {
+  text-shadow: none !important;
+}
+
+/* KPI tiles */
+#kpi-total-students-card, #kpi-total-students-card + div, #kpi-due-fees-card {
+  border-radius: 15px !important;
+  box-shadow: var(--shadow-card);
+}
+#kpi-total-students-card { background: linear-gradient(135deg, rgba(56,189,248,.12), var(--surface)) !important; border-color: rgba(56,189,248,.35) !important; }
+#kpi-total-students-card + div { background: linear-gradient(135deg, rgba(52,211,153,.11), var(--surface)) !important; border-color: rgba(52,211,153,.32) !important; }
+#kpi-due-fees-card { background: linear-gradient(135deg, rgba(251,113,133,.11), var(--surface)) !important; border-color: rgba(251,113,133,.32) !important; }
+body.light-portal #kpi-total-students-card { background: linear-gradient(135deg,#eaf6ff,#fff) !important; }
+body.light-portal #kpi-total-students-card + div { background: linear-gradient(135deg,#eafaf3,#fff) !important; }
+body.light-portal #kpi-due-fees-card { background: linear-gradient(135deg,#fff0f2,#fff) !important; }
+
+/* Navigation states */
+#desktop-sidebar-nav button {
+  border-radius: 11px !important;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+#desktop-sidebar-nav button:not(.bg-indigo-600) {
+  color: var(--text-muted) !important;
+}
+#desktop-sidebar-nav button:not(.bg-indigo-600):hover {
+  background: var(--surface-muted) !important;
+  color: var(--text-strong) !important;
+  transform: translateX(2px);
+}
+#desktop-sidebar-nav button.bg-indigo-600 {
+  background: linear-gradient(135deg, var(--primary), #7c3aed) !important;
+  color: #fff !important;
+  border: 1px solid rgba(165,180,252,.28) !important;
+  box-shadow: 0 6px 16px rgba(79,70,229,.2);
+}
+#mobile-bottom-nav { height: 66px !important; padding-bottom: env(safe-area-inset-bottom); }
+#mobile-nav-grid { gap: 3px; }
+#mobile-nav-grid button {
+  min-width: 0 !important;
+  border-radius: 10px !important;
+  color: var(--text-muted) !important;
+}
+#mobile-nav-grid button.text-indigo-400 {
+  color: var(--primary-hover) !important;
+  background: var(--primary-soft) !important;
+}
+body.light-portal #mobile-nav-grid button.text-indigo-400 { color: #4338ca !important; }
+
+/* Controls */
+body input, body select, body textarea {
+  background: var(--surface-raised) !important;
+  color: var(--text-strong) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: var(--radius-control) !important;
+  box-shadow: none !important;
+}
+body.light-portal input, body.light-portal select, body.light-portal textarea {
+  background: #fff !important;
+  color: #172033 !important;
+  border-color: var(--border-strong) !important;
+}
+body input::placeholder, body textarea::placeholder { color: var(--text-subtle) !important; opacity: 1; }
+body button, body a { -webkit-tap-highlight-color: transparent; }
+body button { transition: filter .16s ease, transform .16s ease, box-shadow .16s ease; }
+body button:hover { filter: brightness(1.06); }
+body button:active { transform: translateY(1px); }
+body .bg-indigo-600, body .bg-indigo-600 *,
+body .bg-blue-600, body .bg-blue-600 *,
+body .bg-emerald-600, body .bg-emerald-600 *,
+body .bg-rose-600, body .bg-rose-600 *,
+body .bg-amber-600, body .bg-amber-600 * { color: #fff !important; }
+body.light-portal button:not(.bg-indigo-600):not(.bg-blue-600):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-amber-600) {
+  color: var(--text) !important;
+}
+
+/* Tables, badges, dialogs */
+body table { color: var(--text) !important; }
+body th { color: var(--text-muted) !important; }
+body td, body th { border-color: var(--border) !important; }
+body .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+body [role="dialog"], body [id^="modal-"] > div {
+  box-shadow: var(--shadow-float);
+}
+body.light-portal [id^="modal-"] > div {
+  background: #fff !important;
+  color: #172033 !important;
+  border-color: var(--border) !important;
+}
+body.light-portal [id^="modal-"] > div :is(h1,h2,h3,h4,p,span,label,b,strong) {
+  text-shadow: none !important;
+}
+body .hide-scrollbar { scrollbar-width: none; }
+body ::-webkit-scrollbar { width: 9px; height: 9px; }
+body ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; border: 2px solid var(--app-bg); }
+body ::-webkit-scrollbar-track { background: transparent; }
+
+/* Public landing, gallery and QR sheet */
+#view-public .sharp-panel, #view-gallery .sharp-panel,
+#view-public-faculty .sharp-panel, #view-qr-scan-sheet .sharp-panel,
+#mobile-login-screen .sharp-panel {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+body.light-portal #view-public h1, body.light-portal #view-public h2,
+body.light-portal #view-public h3, body.light-portal #view-public h4,
+body.light-portal #view-public p, body.light-portal #view-public span,
+body.light-portal #view-public label, body.light-portal #view-gallery,
+body.light-portal #view-public-faculty, body.light-portal #mobile-login-screen {
+  color: var(--text) !important;
+}
+#web-id-card-box, #faculty-id-card-box { color: #0f172a !important; }
+
+/* Theme toggle */
+#btn-theme-dl-toggle {
+  border-radius: 999px !important;
+  padding-inline: 12px !important;
+  min-height: 30px;
+  background: var(--surface-muted) !important;
+  color: var(--text-strong) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+#btn-theme-dl-toggle i { color: #fbbf24 !important; }
+body.light-portal #btn-theme-dl-toggle i { color: #4f46e5 !important; }
+#btn-dual-lang-toggle { border-radius: 999px !important; }
+
+/* Keep colored social links and status chips intentional */
+.portal-card a[href*="youtube.com"] { border-color: rgba(239,68,68,.35) !important; }
+.portal-card a[href*="facebook.com"] { border-color: rgba(59,130,246,.35) !important; }
+.portal-card a[href*="whatsapp.com"] { border-color: rgba(34,197,94,.35) !important; }
+.salary-paid-green { background: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important; }
+.salary-paid-green-text { color: #15803d !important; }
+@media (min-width: 768px) {
+  #view-portal > div.max-w-7xl { min-height: calc(100vh - 9.5rem); }
+}
+@media (max-width: 767px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
+  body header { box-shadow: 0 5px 22px rgba(2,8,23,.1) !important; }
+  #portal-scroll-body { padding: 14px !important; }
+  .portal-card, .sharp-panel { border-radius: 15px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+</style>
+<script id="shiksha-theme-controller">
+(function () {
+  const THEME_KEY = "edu_erp_iam27nw_theme";
+  function setTheme(isLight, persist = true) {
+    document.body.classList.toggle("light-portal", !!isLight);
+    document.documentElement.style.colorScheme = isLight ? "light" : "dark";
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, isLight ? "day" : "night"); } catch (_) {}
+    }
+    const icon = document.getElementById("theme-dl-icon") || document.getElementById("portal-theme-icon");
+    const label = document.getElementById("theme-dl-lbl");
+    const button = document.getElementById("btn-theme-dl-toggle") || document.getElementById("portal-user-badge");
+    if (icon) icon.className = isLight ? "fa-solid fa-moon text-[11px]" : "fa-solid fa-sun text-[11px]";
+    if (label) label.textContent = isLight ? "Dark" : "Light";
+    if (button) button.title = isLight ? "Switch to premium dark theme" : "Switch to clean light theme";
+  }
+  window.applyPortalThemeState = function (light) { setTheme(!!light); };
+  window.togglePortalTheme = function () { setTheme(!document.body.classList.contains("light-portal")); };
+  window.toggleStartDarkLightMode = function () { setTheme(!document.body.classList.contains("light-portal")); };
+  window.addEventListener("DOMContentLoaded", function () {
+    let saved = "night";
+    try { saved = localStorage.getItem(THEME_KEY) || "night"; } catch (_) {}
+    setTheme(saved === "day" || saved === "light", false);
+  });
+})();
+</script>
+
+</body>
+</html>
