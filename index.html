@@ -11059,16 +11059,79 @@
   });
 </script>
 </body>
+
+<style id="pro-quick-menu-tiles-style">
+  #role-quick-menu-grid button,
+  .portal-card #role-quick-menu-grid button {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    color: #000000 !important;
+    font-weight: 900 !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+  }
+  #role-quick-menu-grid button:nth-child(4n+1) {
+    background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%) !important;
+    border-color: #3b82f6 !important;
+  }
+  #role-quick-menu-grid button:nth-child(4n+2) {
+    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%) !important;
+    border-color: #10b981 !important;
+  }
+  #role-quick-menu-grid button:nth-child(4n+3) {
+    background: linear-gradient(135deg, #fefce8 0%, #ffffff 100%) !important;
+    border-color: #eab308 !important;
+  }
+  #role-quick-menu-grid button:nth-child(4n+4) {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%) !important;
+    border-color: #8b5cf6 !important;
+  }
+  #role-quick-menu-grid button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12) !important;
+  }
+  #role-quick-menu-grid button span,
+  #role-quick-menu-grid button i {
+    color: #000000 !important;
+    font-weight: 900 !important;
+  }
+</style>
+<script>
+  function polishQuickMenuTilesV10() {
+    const qGrid = document.getElementById("role-quick-menu-grid");
+    if (!qGrid) return;
+    const accents = [
+      ["linear-gradient(135deg, #eff6ff 0%, #ffffff 100%)", "#2563eb"],
+      ["linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%)", "#059669"],
+      ["linear-gradient(135deg, #fefce8 0%, #ffffff 100%)", "#ca8a04"],
+      ["linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%)", "#7c3aed"]
+    ];
+    qGrid.querySelectorAll("button").forEach((btn, idx) => {
+      const [bg, borderCol] = accents[idx % accents.length];
+      btn.style.setProperty("background", bg, "important");
+      btn.style.setProperty("border-color", borderCol, "important");
+      btn.style.setProperty("color", "#000000", "important");
+      btn.querySelectorAll("span, i").forEach((el) => {
+        el.style.setProperty("color", "#000000", "important");
+        el.style.setProperty("font-weight", "900", "important");
+      });
+    });
+  }
+
+  const _origRenderAllViewsV10 = typeof renderAllViews === "function" ? renderAllViews : null;
+  if (_origRenderAllViewsV10) {
+    renderAllViews = function() {
+      const r = _origRenderAllViewsV10.apply(this, arguments);
+      polishQuickMenuTilesV10();
+      return r;
+    };
+  }
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(polishQuickMenuTilesV10, 120);
+    setTimeout(polishQuickMenuTilesV10, 500);
+  });
+</script>
+</body>
 </html>
 
-</html>
-
-</html>
-
-</html>
-
-</html>
-
-</html>
-
-</html>
