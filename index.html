@@ -621,7 +621,7 @@
 
                     
                     <!-- Power Assign Button (Admin Only) -->
-                    <button type="button" id="btn-header-power-assign" onclick="openPowerAssignModal()" title="Power Assign Features" class="hidden sharp-btn px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black border border-amber-300 flex items-center gap-1 shrink-0">
+                    <button type="button" id="btn-header-power-assign" onclick="openPowerAssignModal()" title="Power Assign Features" class="sharp-btn px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black border border-amber-300 flex items-center gap-1 shrink-0">
                         <i class="fa-solid fa-bolt text-[11px] text-slate-950"></i> <span>Power Assign</span>
                     </button>
 
@@ -9152,3 +9152,422 @@
         })();
 
     </script>
+
+<!-- ================= POWER ASSIGN MODAL (ADMIN ROLE PERMISSIONS MATRIX) ================= -->
+<div id="modal-power-assign" class="fixed inset-0 z-50 bg-slate-950/85 hidden flex items-center justify-center p-4">
+  <div class="sharp-panel bg-white border-slate-800 w-full max-w-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto text-slate-950 space-y-4 text-xs">
+    <div class="flex justify-between items-center pb-2 border-b border-slate-300">
+      <div>
+        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900">Admin Power Control</span>
+        <h4 class="text-sm font-black mt-1">Power Assign — Role &amp; Subject-Class Permissions Matrix</h4>
+      </div>
+      <button type="button" onclick="closeModal('modal-power-assign')" class="text-slate-700 hover:text-black">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+    </div>
+
+    <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] font-semibold text-indigo-950">
+      <b>Admin:</b> Full system access &bull; <b>Subject Teacher:</b> Subject-class student profile, chat, call, marks upload &amp; homework &bull; <b>Class Teacher:</b> Assigned class attendance + subject-class student powers &bull; <b>Student/Parent:</b> Homework view, teacher call/chat, UPI fee payment &amp; student modules.
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <!-- Subject Teacher -->
+      <div class="p-3 rounded-lg bg-slate-100 border border-slate-300 space-y-2">
+        <div class="font-black text-indigo-950 uppercase border-b border-slate-300 pb-1">Subject Teacher (Subject Class)</div>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-st-profile"> View Student Profile</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-st-chat"> Chat with Students</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-st-call"> Call Students</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-st-marks"> Upload Subject Marks</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-st-hw"> Send Assignment / HW</label>
+      </div>
+
+      <!-- Class Teacher -->
+      <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-300 space-y-2">
+        <div class="font-black text-emerald-950 uppercase border-b border-emerald-300 pb-1">Class Teacher (Assigned + Subject)</div>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-att"> Assigned Class Attendance</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-profile"> View Subject Student Profile</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-chat"> Chat Subject Students</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-call"> Call Subject Students</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-marks"> Upload Subject Marks</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-ct-hw"> Send Assignment / HW</label>
+      </div>
+
+      <!-- Student / Parent -->
+      <div class="p-3 rounded-lg bg-sky-50 border border-sky-300 space-y-2">
+        <div class="font-black text-sky-950 uppercase border-b border-sky-300 pb-1">Student / Parent Profile</div>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-sp-hw"> View Homework</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-sp-callchat"> Call / Chat Teachers</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-sp-upi"> Pay Fees via UPI</label>
+        <label class="flex items-center gap-2 font-bold cursor-pointer"><input type="checkbox" id="pa-sp-related"> Student Modules (Att/Notes/Test/RC)</label>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-300">
+      <button type="button" onclick="resetPowerAssignDefaults()" class="sharp-btn px-3.5 py-2 bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold">Reset Default</button>
+      <button type="button" onclick="savePowerAssignConfig()" class="sharp-btn px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black">Save &amp; Apply Powers</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_POWER_CONFIG = {
+    subjectTeacher: { profile: true, chat: true, call: true, marks: true, homework: true },
+    classTeacher: { attendance: true, profile: true, chat: true, call: true, marks: true, homework: true },
+    studentParent: { homework: true, callChatTeachers: true, upiFees: true, studentRelated: true }
+  };
+
+  function getPowerConfig() {
+    const saved = safeJsonParse("edu_erp_iam27nw_power_config", null);
+    return {
+      subjectTeacher: { ...DEFAULT_POWER_CONFIG.subjectTeacher, ...(saved?.subjectTeacher || {}) },
+      classTeacher: { ...DEFAULT_POWER_CONFIG.classTeacher, ...(saved?.classTeacher || {}) },
+      studentParent: { ...DEFAULT_POWER_CONFIG.studentParent, ...(saved?.studentParent || {}) }
+    };
+  }
+
+  function getTeacherAssignedClassSections(fac) {
+    if (!fac) return [];
+    const set = new Set();
+    if (fac.isClassTeacher === "yes" && fac.assignedClassSection) {
+      set.add(String(fac.assignedClassSection).trim().toUpperCase());
+    }
+    const map = fac.subjectAssignments || fac.subjectClassSections || fac.subjectMap || null;
+    if (map && typeof map === "object") {
+      Object.values(map).forEach((arr) => {
+        if (Array.isArray(arr)) {
+          arr.forEach((cs) => {
+            if (cs && cs !== "NONE") set.add(String(cs).trim().toUpperCase());
+          });
+        } else if (typeof arr === "string" && arr && arr !== "NONE") {
+          set.add(arr.trim().toUpperCase());
+        }
+      });
+    }
+    return Array.from(set);
+  }
+
+  function getTeacherAssignedClassesOnly(fac) {
+    const csList = getTeacherAssignedClassSections(fac);
+    const clsSet = new Set();
+    csList.forEach((cs) => {
+      const base = String(cs).split("-")[0].trim();
+      if (base) clsSet.add(normalizeClassToken(base));
+    });
+    return Array.from(clsSet);
+  }
+
+  function isStudentInTeacherScope(stu, fac) {
+    if (!fac) return true;
+    const assignedCs = getTeacherAssignedClassSections(fac);
+    if (!assignedCs.length) return true;
+    const stuCs = window.getStuClassSection(stu).toUpperCase();
+    if (assignedCs.includes(stuCs)) return true;
+    const stuCls = normalizeClassToken(getStuClass(stu));
+    return getTeacherAssignedClassesOnly(fac).includes(stuCls);
+  }
+
+  function hasTeacherStudentPower(powerKey) {
+    if (STATE.currentRole === "admin") return true;
+    if (STATE.currentRole !== "teacher") return false;
+    const cfg = getPowerConfig();
+    const fac = typeof getCurrentFacultyProfile === "function" ? getCurrentFacultyProfile() : null;
+    if (fac && fac.isClassTeacher === "yes") {
+      return !!cfg.classTeacher[powerKey];
+    }
+    return !!cfg.subjectTeacher[powerKey];
+  }
+
+  function filterTeacherAssignedDropdowns() {
+    if (STATE.currentRole !== "teacher") return;
+    const fac = typeof getCurrentFacultyProfile === "function" ? getCurrentFacultyProfile() : null;
+    if (!fac) return;
+    const allowedClasses = getTeacherAssignedClassesOnly(fac);
+    const assignedCs = getTeacherAssignedClassSections(fac);
+
+    if (allowedClasses.length) {
+      ["hw-class", "um-class", "brc-class"].forEach((selId) => {
+        const sel = document.getElementById(selId);
+        if (!sel) return;
+        const cur = normalizeClassToken(sel.value);
+        sel.innerHTML = allowedClasses.map((c) => `<option value="${esc(c)}">${selId === "hw-class" ? c : "Class " + c}</option>`).join("");
+        if (allowedClasses.includes(cur)) sel.value = cur;
+      });
+    }
+
+    if (assignedCs.length) {
+      const allowedSecs = Array.from(new Set(assignedCs.map((cs) => String(cs).split("-")[1]).filter(Boolean)));
+      if (allowedSecs.length) {
+        ["um-section", "brc-section"].forEach((secId) => {
+          const sel = document.getElementById(secId);
+          if (!sel) return;
+          const cur = String(sel.value || "").toUpperCase();
+          sel.innerHTML = allowedSecs.map((s) => `<option value="${esc(s)}">Section ${esc(s)}</option>`).join("");
+          if (allowedSecs.includes(cur)) sel.value = cur;
+        });
+      }
+    }
+  }
+
+  function applyRolePowerRules() {
+    const cfg = getPowerConfig();
+    const paBtn = document.getElementById("btn-header-power-assign");
+    if (paBtn) {
+      paBtn.classList.toggle("hidden", STATE.currentRole !== "admin");
+      paBtn.style.display = STATE.currentRole === "admin" ? "flex" : "none";
+    }
+
+    if (STATE.currentRole === "teacher") {
+      const fac = typeof getCurrentFacultyProfile === "function" ? getCurrentFacultyProfile() : null;
+      const isCT = fac && fac.isClassTeacher === "yes";
+      const allowAtt = isCT ? !!cfg.classTeacher.attendance : false;
+      const allowProfile = isCT ? !!cfg.classTeacher.profile : !!cfg.subjectTeacher.profile;
+      const allowChat = isCT ? !!cfg.classTeacher.chat : !!cfg.subjectTeacher.chat;
+      const allowCall = isCT ? !!cfg.classTeacher.call : !!cfg.subjectTeacher.call;
+      const allowMarks = isCT ? !!cfg.classTeacher.marks : !!cfg.subjectTeacher.marks;
+      const allowHw = isCT ? !!cfg.classTeacher.homework : !!cfg.subjectTeacher.homework;
+
+      const attSide = document.getElementById("side-tab-attendance");
+      const attMob = document.getElementById("m-tab-attendance");
+      if (attSide) attSide.classList.toggle("hidden", !allowAtt);
+      if (attMob) attMob.classList.toggle("hidden", !allowAtt);
+      if (!allowAtt && STATE.activePortalTab === "attendance") switchPortalTab("home");
+
+      const stuSide = document.getElementById("side-tab-students");
+      const stuMob = document.getElementById("m-tab-students");
+      if (stuSide) stuSide.classList.toggle("hidden", !allowProfile);
+      if (stuMob) stuMob.classList.toggle("hidden", !allowProfile);
+      if (!allowProfile && STATE.activePortalTab === "students") switchPortalTab("home");
+
+      const chatSide = document.getElementById("side-tab-chat");
+      const chatMob = document.getElementById("m-tab-chat");
+      const allowComm = allowChat || allowCall;
+      if (chatSide) chatSide.classList.toggle("hidden", !allowComm);
+      if (chatMob) chatMob.classList.toggle("hidden", !allowComm);
+      if (!allowComm && STATE.activePortalTab === "chat") switchPortalTab("home");
+
+      const exmSide = document.getElementById("side-tab-exams");
+      const exmMob = document.getElementById("m-tab-exams");
+      if (exmSide) exmSide.classList.toggle("hidden", !allowMarks);
+      if (exmMob) exmMob.classList.toggle("hidden", !allowMarks);
+      if (!allowMarks && STATE.activePortalTab === "exams") switchPortalTab("home");
+
+      const hwSide = document.getElementById("side-tab-homework");
+      const hwMob = document.getElementById("m-tab-homework");
+      const hwForm = document.getElementById("homework-create-form");
+      if (hwSide) hwSide.classList.toggle("hidden", !allowHw);
+      if (hwMob) hwMob.classList.toggle("hidden", !allowHw);
+      if (hwForm) hwForm.classList.toggle("hidden", !allowHw);
+      if (!allowHw && STATE.activePortalTab === "homework") switchPortalTab("home");
+
+      filterTeacherAssignedDropdowns();
+    }
+
+    if (STATE.currentRole === "parent") {
+      const sp = cfg.studentParent;
+      const hwSide = document.getElementById("side-tab-homework");
+      const hwMob = document.getElementById("m-tab-homework");
+      if (hwSide) hwSide.classList.toggle("hidden", !sp.homework);
+      if (hwMob) hwMob.classList.toggle("hidden", !sp.homework);
+      if (!sp.homework && STATE.activePortalTab === "homework") switchPortalTab("home");
+
+      const chatSide = document.getElementById("side-tab-chat");
+      const chatMob = document.getElementById("m-tab-chat");
+      if (chatSide) chatSide.classList.toggle("hidden", !sp.callChatTeachers);
+      if (chatMob) chatMob.classList.toggle("hidden", !sp.callChatTeachers);
+      if (!sp.callChatTeachers && STATE.activePortalTab === "chat") switchPortalTab("home");
+
+      const feesSide = document.getElementById("side-tab-fees");
+      const feesMob = document.getElementById("m-tab-fees");
+      if (feesSide) feesSide.classList.toggle("hidden", !sp.upiFees);
+      if (feesMob) feesMob.classList.toggle("hidden", !sp.upiFees);
+      if (!sp.upiFees && STATE.activePortalTab === "fees") switchPortalTab("home");
+
+      ["attendance", "notes", "aitests", "leaves", "timetable", "exams"].forEach((t) => {
+        const sBtn = document.getElementById(`side-tab-${t}`);
+        const mBtn = document.getElementById(`m-tab-${t}`);
+        if (sBtn) sBtn.classList.toggle("hidden", !sp.studentRelated);
+        if (mBtn) mBtn.classList.toggle("hidden", !sp.studentRelated);
+      });
+    }
+  }
+
+  function populatePowerAssignModalInputs() {
+    const cfg = getPowerConfig();
+    document.getElementById("pa-st-profile").checked = !!cfg.subjectTeacher.profile;
+    document.getElementById("pa-st-chat").checked = !!cfg.subjectTeacher.chat;
+    document.getElementById("pa-st-call").checked = !!cfg.subjectTeacher.call;
+    document.getElementById("pa-st-marks").checked = !!cfg.subjectTeacher.marks;
+    document.getElementById("pa-st-hw").checked = !!cfg.subjectTeacher.homework;
+
+    document.getElementById("pa-ct-att").checked = !!cfg.classTeacher.attendance;
+    document.getElementById("pa-ct-profile").checked = !!cfg.classTeacher.profile;
+    document.getElementById("pa-ct-chat").checked = !!cfg.classTeacher.chat;
+    document.getElementById("pa-ct-call").checked = !!cfg.classTeacher.call;
+    document.getElementById("pa-ct-marks").checked = !!cfg.classTeacher.marks;
+    document.getElementById("pa-ct-hw").checked = !!cfg.classTeacher.homework;
+
+    document.getElementById("pa-sp-hw").checked = !!cfg.studentParent.homework;
+    document.getElementById("pa-sp-callchat").checked = !!cfg.studentParent.callChatTeachers;
+    document.getElementById("pa-sp-upi").checked = !!cfg.studentParent.upiFees;
+    document.getElementById("pa-sp-related").checked = !!cfg.studentParent.studentRelated;
+  }
+
+  window.openPowerAssignModal = function() {
+    if (STATE.currentRole !== "admin") {
+      return alert("Power Assign sirf Admin ke liye available hai.");
+    }
+    populatePowerAssignModalInputs();
+    openModal("modal-power-assign");
+  };
+
+  function resetPowerAssignDefaults() {
+    safeSaveLocal("edu_erp_iam27nw_power_config", DEFAULT_POWER_CONFIG);
+    populatePowerAssignModalInputs();
+    applyRolePowerRules();
+    renderAllViews();
+  }
+
+  function savePowerAssignConfig() {
+    if (STATE.currentRole !== "admin") return alert("Admin login required.");
+    const nextCfg = {
+      subjectTeacher: {
+        profile: !!document.getElementById("pa-st-profile")?.checked,
+        chat: !!document.getElementById("pa-st-chat")?.checked,
+        call: !!document.getElementById("pa-st-call")?.checked,
+        marks: !!document.getElementById("pa-st-marks")?.checked,
+        homework: !!document.getElementById("pa-st-hw")?.checked
+      },
+      classTeacher: {
+        attendance: !!document.getElementById("pa-ct-att")?.checked,
+        profile: !!document.getElementById("pa-ct-profile")?.checked,
+        chat: !!document.getElementById("pa-ct-chat")?.checked,
+        call: !!document.getElementById("pa-ct-call")?.checked,
+        marks: !!document.getElementById("pa-ct-marks")?.checked,
+        homework: !!document.getElementById("pa-ct-hw")?.checked
+      },
+      studentParent: {
+        homework: !!document.getElementById("pa-sp-hw")?.checked,
+        callChatTeachers: !!document.getElementById("pa-sp-callchat")?.checked,
+        upiFees: !!document.getElementById("pa-sp-upi")?.checked,
+        studentRelated: !!document.getElementById("pa-sp-related")?.checked
+      }
+    };
+    safeSaveLocal("edu_erp_iam27nw_power_config", nextCfg);
+    applyRolePowerRules();
+    renderAllViews();
+    closeModal("modal-power-assign");
+    alert("Role powers saved & applied!");
+  }
+
+  // Filter Students Directory strictly to Teacher's assigned subject/class sections
+  const _origRenderStudentsPA = typeof renderStudents === "function" ? renderStudents : null;
+  if (_origRenderStudentsPA) {
+    renderStudents = function() {
+      if (STATE.currentRole === "teacher") {
+        const fac = typeof getCurrentFacultyProfile === "function" ? getCurrentFacultyProfile() : null;
+        if (fac) {
+          const allOrig = STATE.students;
+          STATE.students = (allOrig || []).filter((s) => isStudentInTeacherScope(s, fac));
+          try {
+            _origRenderStudentsPA();
+          } finally {
+            STATE.students = allOrig;
+          }
+          return;
+        }
+      }
+      _origRenderStudentsPA();
+    };
+  }
+
+  // Filter Teacher Chat/Call contacts strictly to their subject/class students & enforce Call/Chat toggles
+  const _origRenderChatListPA = typeof renderChatList === "function" ? renderChatList : null;
+  if (_origRenderChatListPA) {
+    renderChatList = function() {
+      if (STATE.currentRole === "teacher") {
+        const fac = typeof getCurrentFacultyProfile === "function" ? getCurrentFacultyProfile() : null;
+        const allowCall = hasTeacherStudentPower("call");
+        const allowChat = hasTeacherStudentPower("chat");
+        const allOrig = STATE.students;
+        STATE.students = (allOrig || []).filter((s) => isStudentInTeacherScope(s, fac));
+        try {
+          _origRenderChatListPA();
+        } finally {
+          STATE.students = allOrig;
+        }
+        const chatForm = document.querySelector("#portal-tab-chat form");
+        if (chatForm) chatForm.classList.toggle("hidden", !allowChat);
+        if (!allowCall) {
+          document.querySelectorAll("#chat-threads-list button[onclick^='startAppCall'], #btn-header-app-call").forEach((b) => b.classList.add("hidden"));
+        }
+        return;
+      }
+      _origRenderChatListPA();
+    };
+  }
+
+  // Restrict Class Teacher Attendance strictly to their assigned class
+  const _origRenderAttChipsPA = typeof renderAttendanceClassChips === "function" ? renderAttendanceClassChips : null;
+  if (_origRenderAttChipsPA) {
+    renderAttendanceClassChips = function() {
+      if (STATE.currentRole === "teacher") {
+        const fac = typeof getCurrentFacultyProfile === "function" ? getCurrentFacultyProfile() : null;
+        if (fac && fac.isClassTeacher === "yes" && fac.assignedClassSection) {
+          const assignedCls = normalizeClassToken(String(fac.assignedClassSection).split("-")[0]);
+          if (assignedCls) STATE.selectedAttClass = assignedCls;
+          const box = document.getElementById("att-class-chips");
+          if (box) {
+            box.innerHTML = `<span class="sharp-btn px-3 py-1.5 font-black bg-indigo-600 text-white">Assigned Class ${esc(fac.assignedClassSection)}</span>`;
+          }
+          return;
+        }
+      }
+      _origRenderAttChipsPA();
+    };
+  }
+
+  // Include Exams & Results for Student/Parent role when studentRelated power is enabled
+  const _origGetRoleMenuItemsPA = typeof getRoleMenuItems === "function" ? getRoleMenuItems : null;
+  if (_origGetRoleMenuItemsPA) {
+    getRoleMenuItems = function(role) {
+      const items = _origGetRoleMenuItemsPA(role);
+      if (role === "teacher") {
+        items.splice(3, 0, { tab: "exams", label: "Upload Marks & Results", short: "Marks", icon: "fa-file-lines" });
+      }
+      if (role === "parent" && !items.some((x) => x.tab === "exams")) {
+        items.push({ tab: "exams", label: "My Report Card", short: "Result", icon: "fa-file-lines" });
+      }
+      return items;
+    };
+  }
+
+  // Hook into authorizeRole, switchPortalTab, and DOMContentLoaded so powers apply automatically
+  const _origAuthorizeRolePA = typeof authorizeRole === "function" ? authorizeRole : null;
+  if (_origAuthorizeRolePA) {
+    authorizeRole = function() {
+      const res = _origAuthorizeRolePA.apply(this, arguments);
+      applyRolePowerRules();
+      return res;
+    };
+  }
+
+  const _origSwitchPortalTabPA = typeof switchPortalTab === "function" ? switchPortalTab : null;
+  if (_origSwitchPortalTabPA) {
+    switchPortalTab = function(tab) {
+      const res = _origSwitchPortalTabPA(tab);
+      applyRolePowerRules();
+      if (tab === "exams" && STATE.currentRole === "parent" && typeof switchExamsSubMode === "function") {
+        switchExamsSubMode("reportcard");
+      }
+      return res;
+    };
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      try { applyRolePowerRules(); } catch (_) {}
+    }, 100);
+  });
+</script>
+</body>
+</html>
