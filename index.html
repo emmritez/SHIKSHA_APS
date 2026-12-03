@@ -647,13 +647,13 @@
                     </button>
                 </div>
 
-                <!-- Right compact Call / Chat icon button + theme toggle -->
+                <!-- Right compact Dual Language Switcher + Call / Chat button -->
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="quickOpenCallOrChat()" title="Call / Chat" class="sharp-btn w-7 h-7 bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/60 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-comments text-[11px]"></i>
+                    <button type="button" id="btn-dual-lang-toggle" onclick="toggleDualLanguageMode()" title="Switch Dual Language (English / हिन्दी)" class="sharp-btn px-2.5 py-1 bg-amber-300 hover:bg-amber-400 text-black border border-amber-600 font-black text-[11px] flex items-center gap-1 shrink-0">
+                        <i class="fa-solid fa-language text-[12px]"></i> <span id="dual-lang-lbl">EN / हिं</span>
                     </button>
-                    <button type="button" id="portal-user-badge" onclick="togglePortalTheme()" title="Toggle Theme" class="sharp-btn w-7 h-7 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center shrink-0">
-                        <i id="portal-theme-icon" class="fa-solid fa-moon text-[11px]"></i>
+                    <button type="button" onclick="quickOpenCallOrChat()" title="Call / Chat" class="sharp-btn w-7 h-7 bg-emerald-200 hover:bg-emerald-300 text-black border border-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-comments text-[11px]"></i>
                     </button>
                 </div>
             </div>
@@ -10857,163 +10857,210 @@
   };
 </script>
 
-<style id="clean-exact-theme-styles">
-  /* ================= LIGHT THEME (body.light-portal): ALL BACKGROUNDS DARK/BLACK + ALL TEXT BOLD BRIGHT WHITE ================= */
-  body.light-portal {
-    background-color: #030303 !important;
+
+
+
+<style id="single-multicolor-hd-jetblack-styles">
+  /* ================= SINGLE UNIFIED MODE: BRIGHT ULTRA-HD MULTICOLOR + HIGH BOLD JET BLACK FONTS ================= */
+  body,
+  #view-public,
+  #view-public section,
+  #view-gallery,
+  #view-public-faculty,
+  #view-qr-scan-sheet,
+  #view-portal,
+  #mobile-login-screen {
+    background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 48%, #f5f3ff 100%) !important;
     background-image: none !important;
-    color: #ffffff !important;
-  }
-  body.light-portal header,
-  body.light-portal header > div,
-  body.light-portal footer,
-  body.light-portal #mobile-bottom-nav,
-  body.light-portal aside,
-  body.light-portal #view-public,
-  body.light-portal #view-public section,
-  body.light-portal #view-gallery,
-  body.light-portal #view-public-faculty,
-  body.light-portal #view-qr-scan-sheet,
-  body.light-portal #view-portal,
-  body.light-portal #mobile-login-screen,
-  body.light-portal .portal-card,
-  body.light-portal .sharp-panel,
-  body.light-portal #admin-fee-summary-banner,
-  body.light-portal table,
-  body.light-portal thead,
-  body.light-portal tbody,
-  body.light-portal tr,
-  body.light-portal td,
-  body.light-portal th {
-    background-color: #060608 !important;
-    background-image: none !important;
-    border-color: #27272a !important;
-    color: #ffffff !important;
-  }
-  body.light-portal .portal-card div,
-  body.light-portal .sharp-panel div,
-  body.light-portal header div,
-  body.light-portal aside div,
-  body.light-portal footer div {
-    background-color: transparent !important;
-    background-image: none !important;
-  }
-  body.light-portal input,
-  body.light-portal select,
-  body.light-portal textarea {
-    background-color: #111115 !important;
-    border-color: #3f3f46 !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-  }
-  body.light-portal button,
-  body.light-portal a.sharp-btn {
-    background-color: #141418 !important;
-    border-color: #3f3f46 !important;
-    color: #ffffff !important;
-    font-weight: 800 !important;
-  }
-  body.light-portal h1,
-  body.light-portal h2,
-  body.light-portal h3,
-  body.light-portal h4,
-  body.light-portal h5,
-  body.light-portal h6,
-  body.light-portal p,
-  body.light-portal span,
-  body.light-portal b,
-  body.light-portal strong,
-  body.light-portal label,
-  body.light-portal a,
-  body.light-portal button,
-  body.light-portal td,
-  body.light-portal th,
-  body.light-portal li,
-  body.light-portal i {
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    text-shadow: 0 0 1px rgba(255, 255, 255, 0.25) !important;
+    color: #000000 !important;
   }
 
-  /* ================= DARK THEME (body:not(.light-portal)): ALL BACKGROUNDS BRIGHT/WHITE + ALL TEXT BOLD BRIGHT BLACK ================= */
-  body:not(.light-portal) {
-    background-color: #ffffff !important;
-    background-image: none !important;
+  body header {
+    background: linear-gradient(90deg, #bae6fd 0%, #fef08a 50%, #ddd6fe 100%) !important;
+    border-bottom: 2px solid #1e293b !important;
     color: #000000 !important;
   }
-  body:not(.light-portal) header,
-  body:not(.light-portal) header > div,
-  body:not(.light-portal) footer,
-  body:not(.light-portal) #mobile-bottom-nav,
-  body:not(.light-portal) aside,
-  body:not(.light-portal) #view-public,
-  body:not(.light-portal) #view-public section,
-  body:not(.light-portal) #view-gallery,
-  body:not(.light-portal) #view-public-faculty,
-  body:not(.light-portal) #view-qr-scan-sheet,
-  body:not(.light-portal) #view-portal,
-  body:not(.light-portal) #mobile-login-screen,
-  body:not(.light-portal) .portal-card,
-  body:not(.light-portal) .sharp-panel,
-  body:not(.light-portal) #admin-fee-summary-banner,
-  body:not(.light-portal) table,
-  body:not(.light-portal) thead,
-  body:not(.light-portal) tbody,
-  body:not(.light-portal) tr,
-  body:not(.light-portal) td,
-  body:not(.light-portal) th {
-    background-color: #ffffff !important;
-    background-image: none !important;
-    border-color: #cbd5e1 !important;
+  body header > div:last-child {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-bottom: 1px solid #94a3b8 !important;
+  }
+
+  body footer,
+  body #mobile-bottom-nav {
+    background: linear-gradient(90deg, #e0f2fe 0%, #fef9c3 50%, #ede9fe 100%) !important;
+    border-top: 2px solid #1e293b !important;
     color: #000000 !important;
   }
-  body:not(.light-portal) .portal-card div,
-  body:not(.light-portal) .sharp-panel div,
-  body:not(.light-portal) header div,
-  body:not(.light-portal) aside div,
-  body:not(.light-portal) footer div {
-    background-color: transparent !important;
-    background-image: none !important;
-  }
-  body:not(.light-portal) input,
-  body:not(.light-portal) select,
-  body:not(.light-portal) textarea {
-    background-color: #ffffff !important;
-    border-color: #64748b !important;
+
+  body aside {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border-right: 2px solid #cbd5e1 !important;
     color: #000000 !important;
-    font-weight: 700 !important;
   }
-  body:not(.light-portal) button,
-  body:not(.light-portal) a.sharp-btn {
+
+  body .portal-card {
+    background: #ffffff !important;
+    border: 2px solid #cbd5e1 !important;
+    color: #000000 !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08) !important;
+  }
+
+  /* Multicolor accents on cards & panels */
+  body .portal-card [class*="bg-[#070d1d]"],
+  body .portal-card [class*="bg-[#0b1329]"],
+  body .portal-card [class*="bg-[#080f24]"],
+  body .portal-card [class*="bg-[#0e1730]"] {
     background-color: #f8fafc !important;
-    border-color: #64748b !important;
+    background-image: none !important;
+    border-color: #94a3b8 !important;
+    color: #000000 !important;
+  }
+
+  body #kpi-total-students-card {
+    background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%) !important;
+    border-color: #0284c7 !important;
+  }
+  body #kpi-total-students-card + div,
+  body .portal-card [class*="bg-emerald-950"] {
+    background: linear-gradient(135deg, #dcfce7 0%, #ffffff 100%) !important;
+    border-color: #16a34a !important;
+  }
+  body #kpi-due-fees-card,
+  body .portal-card [class*="bg-rose-950"] {
+    background: linear-gradient(135deg, #ffe4e6 0%, #ffffff 100%) !important;
+    border-color: #e11d48 !important;
+  }
+
+  /* High-bold jet black color for every font across the entire app */
+  body,
+  body h1, body h2, body h3, body h4, body h5, body h6,
+  body p, body span, body b, body strong, body label,
+  body a, body button, body td, body th, body li, body i,
+  body input, body select, body textarea {
     color: #000000 !important;
     font-weight: 800 !important;
-  }
-  body:not(.light-portal) h1,
-  body:not(.light-portal) h2,
-  body:not(.light-portal) h3,
-  body:not(.light-portal) h4,
-  body:not(.light-portal) h5,
-  body:not(.light-portal) h6,
-  body:not(.light-portal) p,
-  body:not(.light-portal) span,
-  body:not(.light-portal) b,
-  body:not(.light-portal) strong,
-  body:not(.light-portal) label,
-  body:not(.light-portal) a,
-  body:not(.light-portal) button,
-  body:not(.light-portal) td,
-  body:not(.light-portal) th,
-  body:not(.light-portal) li,
-  body:not(.light-portal) i {
-    color: #000000 !important;
-    font-weight: 700 !important;
     text-shadow: none !important;
+  }
+
+  body input,
+  body select,
+  body textarea {
+    background-color: #ffffff !important;
+    border: 1.5px solid #475569 !important;
+    color: #000000 !important;
+  }
+
+  body button {
+    background-color: #f1f5f9 !important;
+    border: 1.5px solid #475569 !important;
+    color: #000000 !important;
+    font-weight: 900 !important;
+  }
+
+  body #btn-dual-lang-toggle {
+    background: linear-gradient(90deg, #fde047 0%, #86efac 50%, #93c5fd 100%) !important;
+    border: 2px solid #000000 !important;
+    color: #000000 !important;
+    font-weight: 900 !important;
   }
 </style>
 
+<script>
+  // ================= SINGLE MODE ENFORCER + DUAL LANGUAGE (ENGLISH / हिन्दी) SWITCHER =================
+  STATE.dualLang = safeJsonParse("edu_erp_iam27nw_dual_lang", "en"); // "en" or "hi"
+
+  const DUAL_LANG_MAP = {
+    "Synced": "सिंक हो गया",
+    "Pay QR": "यूपीआई QR",
+    "Fingerprint": "फिंगरप्रिंट",
+    "Power Assign": "पावर असाइन",
+    "Password": "पासवर्ड",
+    "Logout": "लॉगआउट",
+    "Login": "लॉगिन",
+    "SHIKSHA OFFICIAL SOCIAL CHANNELS": "शिक्षा आधिकारिक सोशल चैनल",
+    "PDF Report": "पीडीएफ रिपोर्ट",
+    "IMPORTANT NOTICES": "महत्वपूर्ण सूचनाएं",
+    "Post Notice": "सूचना डालें",
+    "CONTROL PANEL & MODULES": "कंट्रोल पैनल और मॉड्यूल",
+    "Active Students": "सक्रिय विद्यार्थी",
+    "Present Today": "आज उपस्थित",
+    "Total Due Fees": "कुल बकाया फीस",
+    "Home & Notices": "होम और सूचनाएं",
+    "Student Directory": "विद्यार्थी सूची",
+    "Attendance & Report": "उपस्थिति और रिपोर्ट",
+    "Faculty & Salary": "शिक्षक और वेतन",
+    "Fees & Analytics": "फीस और विश्लेषण",
+    "Fees Updates": "फीस अपडेट्स",
+    "Income & Expense": "आय और व्यय",
+    "Homework Diary": "गृहकार्य डायरी",
+    "Timetable & PTM": "समय सारणी और PTM",
+    "Leaves": "अवकाश आवेदन",
+    "Study Notes": "अध्ययन नोट्स",
+    "AI Online Tests": "AI ऑनलाइन टेस्ट",
+    "Exams & Results": "परीक्षा और परिणाम",
+    "Backup & Sync": "बैकअप और सिंक",
+    "Day Calculator": "दिन वेतन/फीस कैलकुलेटर",
+    "My Salary": "मेरा वेतन"
+  };
+
+  function applySingleBrightMulticolorMode() {
+    document.body.classList.remove("light-portal");
+  }
+
+  // Override toggleTheme / togglePortalTheme so there is only one single bright HD mode
+  window.togglePortalTheme = function() {
+    applySingleBrightMulticolorMode();
+  };
+  window.applyPortalThemeState = function() {
+    applySingleBrightMulticolorMode();
+  };
+
+  function applyDualLanguageToDom() {
+    const isHi = STATE.dualLang === "hi";
+    const lbl = document.getElementById("dual-lang-lbl");
+    if (lbl) lbl.textContent = isHi ? "हिन्दी / EN" : "EN / हिं";
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parentTag = node.parentElement?.tagName;
+      if (!parentTag || ["SCRIPT", "STYLE", "INPUT", "TEXTAREA", "SELECT", "OPTION"].includes(parentTag)) continue;
+      const raw = node.nodeValue;
+      if (!raw || !raw.trim()) continue;
+      const trimmed = raw.trim();
+
+      if (isHi) {
+        if (!node.__origEnText) node.__origEnText = raw;
+        if (DUAL_LANG_MAP[trimmed]) {
+          node.nodeValue = raw.replace(trimmed, DUAL_LANG_MAP[trimmed]);
+        }
+      } else if (node.__origEnText) {
+        node.nodeValue = node.__origEnText;
+      }
+    }
+  }
+
+  window.toggleDualLanguageMode = function() {
+    STATE.dualLang = STATE.dualLang === "hi" ? "en" : "hi";
+    safeSaveLocal("edu_erp_iam27nw_dual_lang", STATE.dualLang);
+    applyDualLanguageToDom();
+  };
+
+  const _origRenderAllViewsV9 = renderAllViews;
+  renderAllViews = function() {
+    applySingleBrightMulticolorMode();
+    _origRenderAllViewsV9.apply(this, arguments);
+    applyDualLanguageToDom();
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    applySingleBrightMulticolorMode();
+    setTimeout(applyDualLanguageToDom, 200);
+  });
+</script>
 </body>
+</html>
+
 </html>
 
 </html>
