@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SHIKSHA School</title>
+    <title>SHIKSHA Coaching Institute</title>
     <meta name="theme-color" content="#080f24">
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -2617,7 +2617,7 @@
     </div>
 
     <script>
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzfYsd8Q3a36dpSQ7EdeCirfHkeOakaz-DHZ8rHJc1jIw32v7bf347wu77c6-y2ha8bHA/exec";
+        const SCRIPT_URL = "";
         const COACHING_UPI_ID = "shikshajhs@ptyes";
         const ALL_CLASSES = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"];
         const ALL_SECTIONS = ["A", "B", "C"];
@@ -2837,10 +2837,37 @@
             });
         }
 
+        
+        const WEB_URL_STORAGE_KEY = "shiksha_coaching_institute_web_url";
+
+        function getConfiguredWebUrl() {
+            try {
+                if (typeof window.SHIKSHA_WEB_URL === "string" && window.SHIKSHA_WEB_URL.trim()) {
+                    return window.SHIKSHA_WEB_URL.trim().replace(/\/+$/, "") + "/";
+                }
+                const saved = localStorage.getItem(WEB_URL_STORAGE_KEY);
+                if (saved && saved.trim()) {
+                    return saved.trim().replace(/\/+$/, "") + "/";
+                }
+            } catch (_) {}
+            return "";
+        }
+
+        function setConfiguredWebUrl(newUrl) {
+            const cleaned = String(newUrl || "").trim().replace(/\/+$/, "");
+            try {
+                if (cleaned) localStorage.setItem(WEB_URL_STORAGE_KEY, cleaned);
+                else localStorage.removeItem(WEB_URL_STORAGE_KEY);
+            } catch (_) {}
+            return cleaned ? cleaned + "/" : "";
+        }
+
         function buildBaseUrl() {
+            const customWebUrl = getConfiguredWebUrl();
+            if (customWebUrl) return customWebUrl;
             return window.location.origin && window.location.origin !== "null"
                 ? `${window.location.origin}${window.location.pathname}`
-                : "https://emmritez.github.io/EDU_ERP/";
+                : "";
         }
 
         /* ================= REAL SCANNABLE QR CODE GENERATOR ================= */
@@ -7458,6 +7485,19 @@
 
         async function browseCustomDownloadFolder() {
             try {
+                if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.browse_dir === "function") {
+                    const data = await window.pywebview.api.browse_dir();
+                    if (data && data.ok && data.download_dir) {
+                        const inp = document.getElementById("bkp-download-dir-inp");
+                        if (inp) inp.value = data.download_dir;
+                        try { localStorage.setItem("edu_erp_iam27nw_download_dir", data.download_dir); } catch (_) {}
+                        if (typeof syncDownloadPathUiLabels === "function") {
+                            syncDownloadPathUiLabels(data.download_dir);
+                        }
+                        alert("Folder selected & saved: " + data.download_dir);
+                        return;
+                    }
+                }
                 const res = await fetch("/browse-dir?_t=" + Date.now());
                 const data = await res.json();
                 if (data && data.ok && data.download_dir) {
