@@ -11492,5 +11492,389 @@ body.light-portal #view-portal .bg-slate-900 { background: #f1f4fa !important; }
 })();
 </script>
 
+
+<script id="shiksha-school-admission-fee-accrual-engine">
+(function () {
+  const CAL_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  function parseYmdDate(str) {
+    if (!str || typeof str !== "string") return null;
+    const parts = str.trim().slice(0, 10).split("-");
+    if (parts.length !== 3) return null;
+    const y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+    if (!y || !m || !d) return null;
+    return { y, m, d, dt: new Date(y, m - 1, d) };
+  }
+
+  function formatMonthCycleLabel(y, m1to12, dayOfMonth) {
+    const mName = CAL_MONTHS[(m1to12 - 1 + 12) % 12];
+    return `${mName} ${y}`;
+  }
+
+  // Generate exact billing cycles starting from Student's Admission Date:
+  // Cycle 1 starts on admissionDate; as soon as 1 month completes from admissionDate, Next Month cycle automatically opens & accrues until Admin marks it Paid!
+  function getStudentBillingCycles(s) {
+    if (!s) return [];
+    const monthlyRate = Math.max(0, Number(s.monthly_fee ?? s.monthlyFee ?? s.feePending ?? 500) || 500);
+    const now = new Date();
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+    const leaveParsed = parseYmdDate(s.leavingDate || s.leaving_date || "");
+    const cutoffDate = (leaveParsed && leaveParsed.dt < todayEnd) ? leaveParsed.dt : todayEnd;
+
+    const admParsed = parseYmdDate(s.admissionDate || s.admission_date || "");
+    let startY, startM, startD;
+    if (admParsed) {
+      startY = admParsed.y;
+      startM = admParsed.m;
+      startD = admParsed.d;
+    } else {
+      // Fallback: current academic session start (Apr of current/prev year)
+      startY = (now.getMonth() >= 3) ? now.getFullYear() : (now.getFullYear() - 1);
+      startM = 4;
+      startD = 1;
+    }
+
+    const cycles = [];
+    let idx = 0;
+    while (idx < 60) {
+      const totalMonths = (startM - 1) + idx;
+      const cy = startY + Math.floor(totalMonths / 12);
+      const cm = (totalMonths % 12) + 1;
+      const daysInTargetMonth = new Date(cy, cm, 0).getDate();
+      const cd = Math.min(startD, daysInTargetMonth);
+      const cycleStart = new Date(cy, cm - 1, cd);
+
+      // Next cycle unlocks as soon as this billing month completes (cycleStart <= cutoffDate)
+      if (cycleStart > cutoffDate && idx > 0) break;
+
+      const nextTotalMonths = totalMonths + 1;
+      const ny = startY + Math.floor(nextTotalMonths / 12);
+      const nm = (nextTotalMonths % 12) + 1;
+      const nd = Math.min(startD, new Date(ny, nm, 0).getDate());
+      const cycleEnd = new Date(ny, nm - 1, nd - 1);
+
+      const mLabel = formatMonthCycleLabel(cy, cm, cd);
+      const pad = (n) => String(n).padStart(2, "0");
+      const dueFromStr = `${cy}-${pad(cm)}-${pad(cd)}`;
+      const periodStr = `${cd} ${CAL_MONTHS[cm - 1]} ${cy} – ${cycleEnd.getDate()} ${CAL_MONTHS[cycleEnd.getMonth()]} ${cycleEnd.getFullYear()}`;
+
+      cycles.push({
+        index: idx + 1,
+        monthLabel: mLabel,
+        dueFrom: dueFromStr,
+        periodStr,
+        amount: monthlyRate
+      });
+
+      idx++;
+    }
+    return cycles;
+  }
+
+  // Only Admin-verified payments (`status === "Paid"`) reduce unpaid balance!
+  function getVerifiedPaidMonthsSet(sid) {
+    const paidSet = new Set();
+    const targetSid = String(sid || "").toLowerCase();
+    (STATE.feePayments || [])
+      .filter((p) => String(p.studentId || "").toLowerCase() === targetSid && String(p.status || "Paid").toLowerCase() === "paid")
+      .forEach((p) => {
+        String(p.months || "").split(",").forEach((token) => {
+          const clean = token.trim();
+          if (clean) paidSet.add(clean);
+        });
+      });
+    return paidSet;
+  }
+
+  function getAwaitingVerificationMonthsSet(sid) {
+    const waitSet = new Set();
+    const targetSid = String(sid || "").toLowerCase();
+    (STATE.feeUpdateNotifications || [])
+      .filter((u) => String(u.studentId || "").toLowerCase() === targetSid && String(u.status || "") !== "Paid")
+      .forEach((u) => {
+        String(u.months || "").split(",").forEach((token) => {
+          const clean = token.trim();
+          if (clean) waitSet.add(clean);
+        });
+      });
+    return waitSet;
+  }
+
+  // Compute exact Paid & Unpaid totals for a single student from admission date up to current completed month cycles
+  function computeStudentFeeLedgerSummary(s) {
+    if (!s) return { cycles: [], unpaidCycles: [], paidCycles: [], unpaidTotal: 0, paidTotal: 0, firstUnpaidMonth: "-" };
+    const sid = getStuId(s);
+    const cycles = getStudentBillingCycles(s);
+    const paidSet = getVerifiedPaidMonthsSet(sid);
+    const waitSet = getAwaitingVerificationMonthsSet(sid);
+
+    let unpaidTotal = 0;
+    let paidTotal = 0;
+    const unpaidCycles = [];
+    const paidCycles = [];
+
+    cycles.forEach((c) => {
+      if (paidSet.has(c.monthLabel)) {
+        paidCycles.push({ ...c, status: "Paid" });
+        paidTotal += c.amount;
+      } else {
+        const st = waitSet.has(c.monthLabel) ? "Pending Approval" : "Unpaid";
+        unpaidCycles.push({ ...c, status: st });
+        unpaidTotal += c.amount;
+      }
+    });
+
+    // Also include any verified payments outside generated cycles so paidTotal is 100% accurate
+    const verifiedRecordsPaid = (STATE.feePayments || [])
+      .filter((p) => String(p.studentId || "").toLowerCase() === String(sid).toLowerCase() && String(p.status || "Paid").toLowerCase() === "paid")
+      .reduce((acc, p) => acc + Number(p.amount || 0), 0);
+    if (verifiedRecordsPaid > paidTotal) paidTotal = verifiedRecordsPaid;
+
+    s.feePending = unpaidTotal;
+    const firstUnpaidMonth = unpaidCycles.length ? `${unpaidCycles[0].monthLabel} (from ${unpaidCycles[0].dueFrom})` : "All Clear";
+
+    return {
+      cycles,
+      unpaidCycles,
+      paidCycles,
+      unpaidTotal,
+      paidTotal,
+      firstUnpaidMonth
+    };
+  }
+
+  // Override global recalcStudentPendingFee so every view uses admission-date auto-accrual logic
+  window.recalcStudentPendingFee = function (s) {
+    return computeStudentFeeLedgerSummary(s).unpaidTotal;
+  };
+
+  // Sync all active students' feePending automatically whenever views or KPIs refresh
+  function syncAllStudentsAdmissionFeeAccrual() {
+    (STATE.students || []).forEach((s) => {
+      computeStudentFeeLedgerSummary(s);
+    });
+  }
+
+  // Update Home Dashboard & Fees Tab KPI Cards:
+  // - Admin sees ALL students' Total Paid + Total Unpaid Balance
+  // - Student sees ONLY their OWN Unpaid Balance + Paid Balance + Unpaid From Month reminder
+  const _prevUpdateKpis = window.updateKpis;
+  window.updateKpis = function () {
+    syncAllStudentsAdmissionFeeAccrual();
+    if (typeof _prevUpdateKpis === "function") _prevUpdateKpis();
+
+    const dt = document.getElementById("att-target-date")?.value || getTodayKey();
+    const activeStudents = (STATE.students || []).filter((s) => !s.leavingDate || s.leavingDate > dt);
+    const isStudent = STATE.currentRole === "parent" && STATE.currentStudentId;
+
+    const dueCardLabel = document.querySelector("#kpi-due-fees-card p.uppercase");
+    const dueCardVal = document.getElementById("kpi-due-fees");
+    const bannerLabel = document.querySelector("#admin-fee-summary-banner span.uppercase");
+    const bannerVal = document.getElementById("fee-total-due-large");
+    const adminBanner = document.getElementById("admin-fee-summary-banner");
+
+    if (isStudent) {
+      const stu = (STATE.students || []).find(
+        (x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase()
+      );
+      const summary = computeStudentFeeLedgerSummary(stu);
+      if (dueCardLabel) dueCardLabel.innerText = "My Unpaid Fee Balance";
+      if (dueCardVal) {
+        dueCardVal.innerHTML = `₹${summary.unpaidTotal} <span class="block text-[10px] font-bold text-emerald-400 mt-0.5">Paid: ₹${summary.paidTotal} • ${summary.unpaidTotal > 0 ? "Due since " + esc(summary.firstUnpaidMonth) : "All Paid"}</span>`;
+      }
+      if (adminBanner) {
+        adminBanner.classList.remove("hidden");
+        if (bannerLabel) bannerLabel.innerText = `My Unpaid Balance (${summary.unpaidTotal > 0 ? "Unpaid since " + summary.firstUnpaidMonth : "All Months Paid"})`;
+        if (bannerVal) {
+          bannerVal.innerHTML = `₹${summary.unpaidTotal} <span class="text-xs font-bold text-emerald-300 ml-2">(Total Paid: ₹${summary.paidTotal})</span>`;
+        }
+      }
+    } else {
+      let totalUnpaidAll = 0;
+      let totalPaidAll = 0;
+      activeStudents.forEach((s) => {
+        const sm = computeStudentFeeLedgerSummary(s);
+        totalUnpaidAll += sm.unpaidTotal;
+        totalPaidAll += sm.paidTotal;
+      });
+      if (dueCardLabel) dueCardLabel.innerText = "Total Unpaid / Paid Fees";
+      if (dueCardVal) {
+        dueCardVal.innerHTML = `₹${totalUnpaidAll} <span class="block text-[10px] font-bold text-emerald-400 mt-0.5">Total Paid: ₹${totalPaidAll}</span>`;
+      }
+      if (bannerLabel) bannerLabel.innerText = "All Students Total Unpaid & Paid Fee Summary";
+      if (bannerVal) {
+        bannerVal.innerHTML = `Unpaid: ₹${totalUnpaidAll} <span class="text-sm font-black text-emerald-300 ml-3">| Total Paid: ₹${totalPaidAll}</span>`;
+      }
+    }
+  };
+
+  // Override Admin Inline Student Fee Ledger so it lists every month from Admission Date onward
+  window.selectStudentForInlineFee = function (stuId) {
+    const s = (STATE.students || []).find((x) => String(getStuId(x)) === String(stuId));
+    if (!s) return;
+    activeInlineFeeStudentId = getStuId(s);
+    renderInlineStudentSearchResults();
+
+    const summary = computeStudentFeeLedgerSummary(s);
+    const panel = document.getElementById("fee-selected-student-panel");
+    if (panel) panel.classList.remove("hidden");
+
+    document.getElementById("fee-sel-stu-title").innerText = getStuName(s);
+    document.getElementById("fee-sel-stu-meta").innerText = `Admission No: ${getStuId(s)} • Class: ${getStuClass(s)} • Admission Date: ${s.admissionDate || "-"} • Paid: ₹${summary.paidTotal}`;
+    document.getElementById("fee-sel-stu-pending").innerText = `₹${summary.unpaidTotal}`;
+
+    const paidSet = getVerifiedPaidMonthsSet(getStuId(s));
+    const waitSet = getAwaitingVerificationMonthsSet(getStuId(s));
+    const tbody = document.getElementById("fee-month-ledger-body");
+    if (tbody) {
+      tbody.innerHTML = summary.cycles.map((c) => {
+        const isPaid = paidSet.has(c.monthLabel);
+        const isWait = !isPaid && waitSet.has(c.monthLabel);
+        const statusHtml = isPaid
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-950 text-emerald-300 border border-emerald-700">Paid</span>`
+          : isWait
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-950 text-amber-300 border border-amber-700">Pending Approval</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-950 text-rose-300 border border-rose-700">Unpaid</span>`;
+
+        return `
+          <tr data-month="${esc(c.monthLabel)}">
+            <td class="p-2 font-bold">
+              <label class="inline-flex items-center gap-2 ${isPaid ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}">
+                <input type="checkbox" class="fee-m-chk" ${isPaid ? "disabled" : ""} onchange="recalcInlineFeeTotals()">
+                <div>
+                  <span class="block">${esc(c.monthLabel)}</span>
+                  <span class="text-[10px] text-slate-400 font-normal">${esc(c.periodStr)}</span>
+                </div>
+              </label>
+            </td>
+            <td class="p-2">${statusHtml}</td>
+            <td class="p-2">
+              <input type="number" min="0" value="${isPaid ? 0 : c.amount}" ${isPaid ? "disabled" : ""} oninput="recalcInlineFeeTotals()" class="fee-m-amt sharp-btn w-24 bg-[#0b1329] border border-slate-700 px-2 py-1 font-bold text-white">
+            </td>
+            <td class="p-2">
+              <input type="number" min="0" value="0" ${isPaid ? "disabled" : ""} oninput="recalcInlineFeeTotals()" class="fee-m-disc sharp-btn w-20 bg-[#0b1329] border border-slate-700 px-2 py-1 font-bold text-amber-300">
+            </td>
+            <td class="p-2 text-right font-black ${isPaid ? "text-emerald-400" : "text-rose-400"} fee-m-net">₹${isPaid ? 0 : c.amount}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+    if (typeof recalcInlineFeeTotals === "function") recalcInlineFeeTotals();
+  };
+
+  // Override Student On-Screen Month-Wise Fee Ledger so it shows exact cycles from Admission Date onward
+  // and keeps months UNPAID until Admin clicks "Mark As Paid"
+  window.renderStudentFeeMonthLedger = function () {
+    const tbody = document.getElementById("stu-fee-month-ledger-body");
+    if (!tbody || STATE.currentRole !== "parent") return;
+
+    const stu = (STATE.students || []).find(
+      (x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase()
+    );
+    if (!stu) return;
+
+    const summary = computeStudentFeeLedgerSummary(stu);
+    const paidSet = getVerifiedPaidMonthsSet(getStuId(stu));
+    const waitSet = getAwaitingVerificationMonthsSet(getStuId(stu));
+
+    tbody.innerHTML = summary.cycles.map((c) => {
+      const isPaid = paidSet.has(c.monthLabel);
+      const isAwaiting = !isPaid && waitSet.has(c.monthLabel);
+      const badgeHtml = isPaid
+        ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-950 text-emerald-300 border border-emerald-700">Paid</span>`
+        : isAwaiting
+        ? `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-amber-950 text-amber-300 border border-amber-700">Unpaid (Awaiting Admin Mark As Paid)</span>`
+        : `<span class="px-2 py-0.5 rounded text-[10px] font-black bg-rose-950 text-rose-300 border border-rose-700">Unpaid</span>`;
+
+      return `
+        <tr data-month="${esc(c.monthLabel)}" data-rate="${isPaid ? 0 : c.amount}">
+          <td class="p-2.5 font-bold">
+            <label class="inline-flex items-center gap-2 ${isPaid ? "opacity-60 cursor-not-allowed" : "cursor-pointer"}">
+              <input type="checkbox" class="stu-fee-m-chk w-4 h-4" ${isPaid ? "disabled" : ""} onchange="recalcStudentSelectedMonths()">
+              <div>
+                <span class="block">${esc(c.monthLabel)}</span>
+                <span class="text-[10px] text-slate-400 font-normal">${esc(c.periodStr)}</span>
+              </div>
+            </label>
+          </td>
+          <td class="p-2.5">${badgeHtml}</td>
+          <td class="p-2.5 font-bold">₹${c.amount}</td>
+          <td class="p-2.5 text-right font-black ${isPaid ? "text-emerald-400" : "text-rose-400"}">₹${isPaid ? 0 : c.amount}</td>
+        </tr>
+      `;
+    }).join("");
+
+    if (typeof recalcStudentSelectedMonths === "function") recalcStudentSelectedMonths();
+  };
+
+  // Override renderFees so Student sees full Unpaid Balance (from earliest unpaid month since admission) + Paid Balance
+  // and Admin sees every student's Unpaid + Paid balance clearly
+  const _prevRenderFeesV5 = window.renderFees;
+  window.renderFees = function () {
+    syncAllStudentsAdmissionFeeAccrual();
+    if (typeof _prevRenderFeesV5 === "function") _prevRenderFeesV5();
+    window.updateKpis();
+
+    const box = document.getElementById("fees-list-container");
+    if (!box) return;
+
+    if (STATE.currentRole === "parent") {
+      const stu = (STATE.students || []).find(
+        (x) => String(getStuId(x)).toLowerCase() === String(STATE.currentStudentId || "").toLowerCase()
+      );
+      if (stu) {
+        const sm = computeStudentFeeLedgerSummary(stu);
+        const unpaidMonthNames = sm.unpaidCycles.map((x) => x.monthLabel).join(", ");
+        box.innerHTML = `
+          <div class="col-span-full sharp-panel portal-card bg-[#0b1329] ${sm.unpaidTotal > 0 ? "border-rose-600/80" : "border-emerald-600/80"} p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-1">
+              <b class="text-sm text-white block">${esc(getStuName(stu))} (${esc(getStuId(stu))}) — Class ${esc(getStuClass(stu))}</b>
+              <div class="text-xs text-slate-300">Admission Date: <b>${esc(stu.admissionDate || "-")}</b> &bull; Monthly Fee: <b>₹${Number(stu.monthly_fee || 500)}</b></div>
+              <div class="text-xs font-bold ${sm.unpaidTotal > 0 ? "text-rose-400" : "text-emerald-400"}">
+                ${sm.unpaidTotal > 0
+                  ? `Unpaid Balance: ₹${sm.unpaidTotal} (Unpaid Months: ${esc(unpaidMonthNames)}) — Jab tak Admin 'Mark As Paid' nahi karenge tab tak unpaid balance show hoga.`
+                  : "All Fees Verified & Marked As Paid!"}
+              </div>
+              <div class="text-xs font-bold text-emerald-400">Total Verified Paid: ₹${sm.paidTotal}</div>
+            </div>
+            <div class="text-right space-y-1">
+              <span class="block px-3 py-1.5 rounded text-xs font-black ${sm.unpaidTotal > 0 ? "bg-rose-950 text-rose-300 border border-rose-700" : "bg-emerald-950 text-emerald-300 border border-emerald-700"}">
+                ${sm.unpaidTotal > 0 ? "UNPAID DUE: ₹" + sm.unpaidTotal : "ALL PAID: ₹" + sm.paidTotal}
+              </span>
+            </div>
+          </div>
+        `;
+      }
+      renderStudentFeeMonthLedger();
+    } else if (STATE.currentRole === "admin") {
+      const list = STATE.students || [];
+      box.innerHTML = list.map((s) => {
+        const sid = getStuId(s);
+        const sm = computeStudentFeeLedgerSummary(s);
+        return `
+          <div class="sharp-panel portal-card bg-[#0b1329] border-slate-800 p-4 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <b class="text-xs sm:text-sm text-white block truncate">${esc(getStuName(s))} (${esc(sid)})</b>
+              <div class="text-[11px] text-slate-400">Adm: ${esc(s.admissionDate || "-")} • ${esc(sm.firstUnpaidMonth)}</div>
+              <div class="text-xs font-bold mt-0.5">
+                <span class="${sm.unpaidTotal > 0 ? "text-rose-400" : "text-emerald-400"}">Unpaid: ₹${sm.unpaidTotal}</span>
+                <span class="text-slate-500 mx-1">|</span>
+                <span class="text-emerald-400">Paid: ₹${sm.paidTotal}</span>
+              </div>
+            </div>
+            <button type="button" onclick="selectStudentForInlineFee('${esc(sid)}')" class="sharp-btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 shrink-0">Collect / Mark Paid</button>
+          </div>
+        `;
+      }).join("") || `<p class="text-xs font-bold text-slate-400">No fee accounts.</p>`;
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncAllStudentsAdmissionFeeAccrual();
+    if (typeof window.updateKpis === "function") window.updateKpis();
+  });
+})();
+</script>
+
 </body>
 </html>
